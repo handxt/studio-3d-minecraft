@@ -1,0 +1,14 @@
+{
+  "format": "studio-movement",
+  "version": 1,
+  "entity": "player",
+  "movement": "run",
+  "status": "spec-only",
+  "loop": true,
+  "source": "Turunan walk dengan tempo lebih cepat + lean ke depan. Belum diimplementasikan di renderer — status spec biar tidak dikira sudah jalan.",
+  "phaseSpeed": 9.5,
+  "legAmplitude": 1.05,
+  "armAmplitude": 0.85,
+  "bobAmplitude": 0.06,
+  "torsoLean": 0.12
+}

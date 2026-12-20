@@ -1,0 +1,573 @@
+{
+  "format": "studio-asset-index",
+  "version": 2,
+  "generated_by": "Setting/tools/build_asset_index.py",
+  "note": "Baca indeks ini dulu; drill-down cuma ke subfolder yang dibutuhkan. Jangan scan rekursif seluruh Assets/.",
+  "sections": [
+    {
+      "path": "Block/Texture/Acacia",
+      "png": 13,
+      "json": 0,
+      "other": 0
+    },
+    {
+      "path": "Block/Texture/Amethyst",
+      "png": 7,
+      "json": 0,
+      "other": 0
+    },
+    {
+      "path": "Block/Texture/Bamboo",
+      "png": 21,
+      "json": 0,
+      "other": 0
+    },
+    {
+      "path": "Block/Texture/Bed",
+      "png": 116,
+      "json": 0,
+      "other": 0
+    },
+    {
+      "path": "Block/Texture/Bee",
+      "png": 9,
+      "json": 0,
+      "other": 0
+    },
+    {
+      "path": "Block/Texture/Birch",
+      "png": 13,
+      "json": 0,
+      "other": 0
+    },
+    {
+      "path": "Block/Texture/Brick",
+      "png": 1,
+      "json": 0,
+      "other": 0
+    },
+    {
+      "path": "Block/Texture/Cake",
+      "png": 4,
+      "json": 0,
+      "other": 0
+    },
+    {
+      "path": "Block/Texture/Candle",
+      "png": 34,
+      "json": 0,
+      "other": 0
+    },
+    {
+      "path": "Block/Texture/Carpet",
+      "png": 3,
+      "json": 0,
+      "other": 0
+    },
+    {
+      "path": "Block/Texture/Cherry",
+      "png": 13,
+      "json": 0,
+      "other": 0
+    },
+    {
+      "path": "Block/Texture/CommandBlock",
+      "png": 12,
+      "json": 0,
+      "other": 0
+    },
+    {
+      "path": "Block/Texture/Concrete",
+      "png": 32,
+      "json": 0,
+      "other": 0
+    },
+    {
+      "path": "Block/Texture/Copper",
+      "png": 57,
+      "json": 0,
+      "other": 0
+    },
+    {
+      "path": "Block/Texture/Coral",
+      "png": 30,
+      "json": 0,
+      "other": 0
+    },
+    {
+      "path": "Block/Texture/Crimson",
+      "png": 16,
+      "json": 0,
+      "other": 0
+    },
+    {
+      "path": "Block/Texture/DarkOak",
+      "png": 13,
+      "json": 0,
+      "other": 0
+    },
+    {
+      "path": "Block/Texture/DebugOverlay",
+      "png": 27,
+      "json": 0,
+      "other": 0
+    },
+    {
+      "path": "Block/Texture/Deepslate",
+      "png": 12,
+      "json": 0,
+      "other": 0
+    },
+    {
+      "path": "Block/Texture/DriedGhast",
+      "png": 28,
+      "json": 0,
+      "other": 0
+    },
+    {
+      "path": "Block/Texture/Earth",
+      "png": 32,
+      "json": 0,
+      "other": 0
+    },
+    {
+      "path": "Block/Texture/End",
+      "png": 15,
+      "json": 0,
+      "other": 0
+    },
+    {
+      "path": "Block/Texture/Fire",
+      "png": 2,
+      "json": 0,
+      "other": 0
+    },
+    {
+      "path": "Block/Texture/Fluids",
+      "png": 5,
+      "json": 0,
+      "other": 0
+    },
+    {
+      "path": "Block/Texture/Froglight",
+      "png": 6,
+      "json": 0,
+      "other": 0
+    },
+    {
+      "path": "Block/Texture/Functional",
+      "png": 120,
+      "json": 0,
+      "other": 0
+    },
+    {
+      "path": "Block/Texture/Furnace",
+      "png": 13,
+      "json": 0,
+      "other": 0
+    },
+    {
+      "path": "Block/Texture/Glass",
+      "png": 35,
+      "json": 0,
+      "other": 0
+    },
+    {
+      "path": "Block/Texture/Honey",
+      "png": 4,
+      "json": 0,
+      "other": 0
+    },
+    {
+      "path": "Block/Texture/IceSnow",
+      "png": 9,
+      "json": 0,
+      "other": 0
+    },
+    {
+      "path": "Block/Texture/Iron",
+      "png": 5,
+      "json": 0,
+      "other": 0
+    },
+    {
+      "path": "Block/Texture/Jungle",
+      "png": 13,
+      "json": 0,
+      "other": 0
+    },
+    {
+      "path": "Block/Texture/Lantern",
+      "png": 2,
+      "json": 0,
+      "other": 0
+    },
+    {
+      "path": "Block/Texture/LightningRod",
+      "png": 5,
+      "json": 0,
+      "other": 0
+    },
+    {
+      "path": "Block/Texture/Mangrove",
+      "png": 18,
+      "json": 0,
+      "other": 0
+    },
+    {
+      "path": "Block/Texture/Nether",
+      "png": 42,
+      "json": 0,
+      "other": 0
+    },
+    {
+      "path": "Block/Texture/Oak",
+      "png": 13,
+      "json": 0,
+      "other": 0
+    },
+    {
+      "path": "Block/Texture/Ore",
+      "png": 30,
+      "json": 0,
+      "other": 0
+    },
+    {
+      "path": "Block/Texture/PaleOak",
+      "png": 19,
+      "json": 0,
+      "other": 0
+    },
+    {
+      "path": "Block/Texture/Plants",
+      "png": 179,
+      "json": 0,
+      "other": 0
+    },
+    {
+      "path": "Block/Texture/Poplar",
+      "png": 15,
+      "json": 0,
+      "other": 0
+    },
+    {
+      "path": "Block/Texture/Prismarine",
+      "png": 4,
+      "json": 0,
+      "other": 0
+    },
+    {
+      "path": "Block/Texture/Quartz",
+      "png": 8,
+      "json": 0,
+      "other": 0
+    },
+    {
+      "path": "Block/Texture/Rail",
+      "png": 8,
+      "json": 0,
+      "other": 0
+    },
+    {
+      "path": "Block/Texture/Redstone",
+      "png": 17,
+      "json": 0,
+      "other": 0
+    },
+    {
+      "path": "Block/Texture/Sculk",
+      "png": 19,
+      "json": 0,
+      "other": 0
+    },
+    {
+      "path": "Block/Texture/Shulker",
+      "png": 17,
+      "json": 0,
+      "other": 0
+    },
+    {
+      "path": "Block/Texture/Spruce",
+      "png": 13,
+      "json": 0,
+      "other": 0
+    },
+    {
+      "path": "Block/Texture/Stone",
+      "png": 77,
+      "json": 0,
+      "other": 0
+    },
+    {
+      "path": "Block/Texture/Terracotta",
+      "png": 33,
+      "json": 0,
+      "other": 0
+    },
+    {
+      "path": "Block/Texture/Trial",
+      "png": 28,
+      "json": 0,
+      "other": 0
+    },
+    {
+      "path": "Block/Texture/Warped",
+      "png": 17,
+      "json": 0,
+      "other": 0
+    },
+    {
+      "path": "Block/Texture/Wool",
+      "png": 16,
+      "json": 0,
+      "other": 0
+    },
+    {
+      "path": "Block/Model",
+      "png": 0,
+      "json": 4171,
+      "other": 0
+    },
+    {
+      "path": "Item/Armor",
+      "png": 49,
+      "json": 0,
+      "other": 0
+    },
+    {
+      "path": "Item/Books",
+      "png": 6,
+      "json": 0,
+      "other": 0
+    },
+    {
+      "path": "Item/Buckets",
+      "png": 12,
+      "json": 0,
+      "other": 0
+    },
+    {
+      "path": "Item/Bundles",
+      "png": 51,
+      "json": 0,
+      "other": 0
+    },
+    {
+      "path": "Item/Decorations",
+      "png": 122,
+      "json": 0,
+      "other": 0
+    },
+    {
+      "path": "Item/Dyes",
+      "png": 16,
+      "json": 0,
+      "other": 0
+    },
+    {
+      "path": "Item/Fireworks",
+      "png": 3,
+      "json": 0,
+      "other": 0
+    },
+    {
+      "path": "Item/Food",
+      "png": 43,
+      "json": 0,
+      "other": 0
+    },
+    {
+      "path": "Item/Maps",
+      "png": 18,
+      "json": 0,
+      "other": 0
+    },
+    {
+      "path": "Item/Materials",
+      "png": 61,
+      "json": 0,
+      "other": 0
+    },
+    {
+      "path": "Item/Misc",
+      "png": 23,
+      "json": 0,
+      "other": 0
+    },
+    {
+      "path": "Item/MusicDiscs",
+      "png": 23,
+      "json": 0,
+      "other": 0
+    },
+    {
+      "path": "Item/Potions",
+      "png": 8,
+      "json": 0,
+      "other": 0
+    },
+    {
+      "path": "Item/PotterySherds",
+      "png": 23,
+      "json": 0,
+      "other": 0
+    },
+    {
+      "path": "Item/SmithingTemplates",
+      "png": 29,
+      "json": 0,
+      "other": 0
+    },
+    {
+      "path": "Item/SpawnEggs",
+      "png": 91,
+      "json": 0,
+      "other": 0
+    },
+    {
+      "path": "Item/Tools",
+      "png": 185,
+      "json": 0,
+      "other": 0
+    },
+    {
+      "path": "Item/Trims",
+      "png": 40,
+      "json": 0,
+      "other": 0
+    },
+    {
+      "path": "Item/Vehicles",
+      "png": 28,
+      "json": 0,
+      "other": 0
+    },
+    {
+      "path": "Item/Weapons",
+      "png": 40,
+      "json": 0,
+      "other": 0
+    },
+    {
+      "path": "Mob/Texture (detail: Movement/mobs.json)",
+      "png": 725,
+      "json": 0,
+      "other": 0
+    },
+    {
+      "path": "Mob/Model",
+      "png": 0,
+      "json": 6,
+      "other": 0
+    },
+    {
+      "path": "Particle/Colormap",
+      "png": 3,
+      "json": 0,
+      "other": 0
+    },
+    {
+      "path": "Particle/Effects",
+      "png": 300,
+      "json": 0,
+      "other": 0
+    },
+    {
+      "path": "Particle/Environment",
+      "png": 14,
+      "json": 0,
+      "other": 0
+    },
+    {
+      "path": "Particle/Painting",
+      "png": 52,
+      "json": 0,
+      "other": 0
+    },
+    {
+      "path": "Player/Skin",
+      "png": 18,
+      "json": 0,
+      "other": 0
+    },
+    {
+      "path": "Player/Model",
+      "png": 0,
+      "json": 2,
+      "other": 0
+    },
+    {
+      "path": "Font",
+      "png": 5,
+      "json": 7,
+      "other": 2
+    },
+    {
+      "path": "Movement",
+      "png": 0,
+      "json": 7,
+      "other": 1
+    }
+  ],
+  "totals": {
+    "png": 3288,
+    "json": 4193,
+    "other": 3
+  },
+  "skin_files": [
+    "alex-wide.png",
+    "alex.png",
+    "ari-slim.png",
+    "ari-wide.png",
+    "efe-slim.png",
+    "efe-wide.png",
+    "kai-slim.png",
+    "kai-wide.png",
+    "makena-slim.png",
+    "makena-wide.png",
+    "noor-slim.png",
+    "noor-wide.png",
+    "steve-slim.png",
+    "steve.png",
+    "sunny-slim.png",
+    "sunny-wide.png",
+    "zuri-slim.png",
+    "zuri-wide.png"
+  ],
+  "mob_models": [
+    "drowned",
+    "husk",
+    "skeleton",
+    "stray",
+    "wither_skeleton",
+    "zombie"
+  ],
+  "player_models": [
+    "player_alex",
+    "player_steve"
+  ],
+  "movement_files": [
+    "Movement/humanoid/zombie.json",
+    "Movement/mobs.json",
+    "Movement/movements.json",
+    "Movement/player/idle.json",
+    "Movement/player/punch.json",
+    "Movement/player/run.json",
+    "Movement/player/walk.json"
+  ],
+  "pointers": {
+    "block_textures": "Assets/Block/Texture/<Category>/",
+    "block_models": "Assets/Block/Model/*.json (+ blockstates/)",
+    "item_textures": "Assets/Item/<Category>/",
+    "mob_textures": "Assets/Mob/Texture/<MobName>/ (roster: Assets/Movement/mobs.json)",
+    "mob_models": "Assets/Mob/Model/<mob>.json",
+    "player_skins": "Assets/Player/Skin/*.png (steve.png = wide, alex.png = slim)",
+    "player_models": "Assets/Player/Model/<player>.json",
+    "particles": "Assets/Particle/{Effects,Colormap,Environment,Painting}/",
+    "fonts": "Assets/Font/ (.png, .ttf, .json)",
+    "movements": "Assets/Movement/{player,humanoid}/*.json",
+    "docs": "Setting/README.md",
+    "licenses": "LICENSE-MOJANG.md (root repo)",
+    "regenerate": "Setting/tools/extract_vanilla.ps1"
+  }
+}

@@ -1,0 +1,482 @@
+#!/usr/bin/env python3
+"""
+dump_scene.py — konversi scene.json (v1/v2) langsung ke dump.npz buat fast_render.py.
+
+Tanpa Blender sama sekali (pure Python + numpy + Pillow): membaca scene.json
+dan folder textures/ (atau otomatis cari di Assets/ kalau dijalankan di repo),
+lalu menghasilkan dump.npz yang sama persis formatnya dengan extract_dump.py.
+
+Contoh pakai:
+  python Render/fast_engine/dump_scene.py --scene Render/demo_scene.json --out dump.npz
+  python Render/fast_engine/fast_render.py --dump dump.npz --out Output/renders/demo.mp4 --resx 1280 --resy 720
+"""
+
+import argparse
+import json
+import math
+from pathlib import Path
+
+import numpy as np
+from PIL import Image
+
+from shader_loader import TEX_WATER, classify_tex_kind
+
+
+def srgb_to_linear(x: np.ndarray) -> np.ndarray:
+    x = np.clip(x, 0.0, 1.0)
+    return np.where(x <= 0.04045, x / 12.92, ((x + 0.055) / 1.055) ** 2.4).astype(np.float32)
+
+
+def convert(p):
+    """three.js (x, y-up, z) -> engine Z-up (x, -z, y)."""
+    return np.array([p[0], -p[2], p[1]], dtype=np.float32)
+
+
+def euler_xyz(rx: float, ry: float, rz: float) -> np.ndarray:
+    """Blender Euler XYZ rotation matrix: Rz(rz) @ Ry(ry) @ Rx(rx)."""
+    cx, sx = math.cos(rx), math.sin(rx)
+    cy, sy = math.cos(ry), math.sin(ry)
+    cz, sz = math.cos(rz), math.sin(rz)
+    rx_m = np.array([[1, 0, 0], [0, cx, -sx], [0, sx, cx]], dtype=np.float32)
+    ry_m = np.array([[cy, 0, sy], [0, 1, 0], [-sy, 0, cy]], dtype=np.float32)
+    rz_m = np.array([[cz, -sz, 0], [sz, cz, 0], [0, 0, 1]], dtype=np.float32)
+    return rz_m @ ry_m @ rx_m
+
+
+def make_transform(loc, rot_xyz=(0.0, 0.0, 0.0), scale=(1.0, 1.0, 1.0)) -> np.ndarray:
+    m = np.eye(4, dtype=np.float32)
+    r = euler_xyz(rot_xyz[0], rot_xyz[1], rot_xyz[2])
+    m[:3, :3] = r * np.asarray(scale, dtype=np.float32)[None, :]
+    m[:3, 3] = np.asarray(loc, dtype=np.float32)
+    return m
+
+
+def look_at_cam_mat(pos, target) -> np.ndarray:
+    """4x4 camera world matrix (columns: right, up, -forward, pos)."""
+    pos = np.asarray(pos, dtype=np.float64)
+    target = np.asarray(target, dtype=np.float64)
+    fwd = target - pos
+    fn = np.linalg.norm(fwd)
+    fwd = fwd / fn if fn > 1e-9 else np.array([0.0, 1.0, 0.0])
+    up_w = np.array([0.0, 0.0, 1.0])
+    right = np.cross(fwd, up_w)
+    rn = np.linalg.norm(right)
+    if rn < 1e-6:
+        right = np.array([1.0, 0.0, 0.0])
+    else:
+        right /= rn
+    up = np.cross(right, fwd)
+    m = np.eye(4, dtype=np.float32)
+    m[:3, 0] = right
+    m[:3, 1] = up
+    m[:3, 2] = -fwd
+    m[:3, 3] = pos
+    return m
+
+
+def smoothstep(t: float) -> float:
+    return t * t * (3.0 - 2.0 * t)
+
+
+def interp_keys(keys, frame, fields):
+    if frame <= keys[0]["frame"]:
+        return {f: keys[0][f] for f in fields}
+    if frame >= keys[-1]["frame"]:
+        return {f: keys[-1][f] for f in fields}
+    for a, b in zip(keys, keys[1:]):
+        if a["frame"] <= frame <= b["frame"]:
+            span = max(b["frame"] - a["frame"], 1)
+            t = smoothstep((frame - a["frame"]) / span)
+            return {
+                f: [a[f][i] + (b[f][i] - a[f][i]) * t for i in range(3)]
+                for f in fields
+            }
+    return {f: keys[-1][f] for f in fields}
+
+
+class TextureResolver:
+    """Resolve texture names from --textures dir and/or repo Assets/ fallback."""
+
+    def __init__(self, textures_dir: Path | None, repo_root: Path):
+        self.index: dict[str, Path] = {}
+        search_dirs = []
+        if textures_dir is not None and textures_dir.is_dir():
+            search_dirs.append(textures_dir)
+        for sub in ("Assets/Player/Skin", "Assets/Block/Texture"):
+            p = repo_root / sub
+            if p.is_dir():
+                search_dirs.append(p)
+        for d in reversed(search_dirs):
+            for png in d.rglob("*.png"):
+                self.index[png.stem] = png
+        if "grass_block" not in self.index and "grass_block_top" in self.index:
+            self.index["grass_block"] = self.index["grass_block_top"]
+        if "water" not in self.index and "water_still" in self.index:
+            self.index["water"] = self.index["water_still"]
+        if "lava" not in self.index and "lava_still" in self.index:
+            self.index["lava"] = self.index["lava_still"]
+
+    def find(self, name: str) -> Path | None:
+        return self.index.get(name)
+
+
+class MaterialRegistry:
+    def __init__(self, resolver: TextureResolver):
+        self.resolver = resolver
+        self.tex_arrays: list[np.ndarray] = []
+        self.tex_mode: list[int] = []
+        self.tex_kind: list[int] = []
+        self.tex_emission: list[list[float]] = []
+        self.cache: dict[tuple, int] = {}
+
+    def get(self, tex_name: str, tint=None, emission: float = 0.0, force_mode: int | None = None) -> int:
+        key = (tex_name, tuple(tint) if tint else None, emission, force_mode)
+        if key in self.cache:
+            return self.cache[key]
+        kind = classify_tex_kind(tex_name)
+        path = self.resolver.find(tex_name)
+        if path is None:
+            print(f"[warn] texture hilang: {tex_name}.png (pakai putih solid)")
+            arr = np.ones((1, 1, 4), dtype=np.float32)
+            mode = 0
+        else:
+            pil_img = Image.open(path).convert("RGBA")
+            w, h = pil_img.size
+            # Strip animasi vanilla (mis. water_still 16x512, lava_still 16x320): ambil 1 tile atas
+            if h > w and h % w == 0:
+                pil_img = pil_img.crop((0, 0, w, w))
+            raw = np.asarray(pil_img, dtype=np.float32) / 255.0
+            # Flip vertically so row 0 is bottom (v=0), matching Blender pixels
+            raw = np.flipud(raw)
+            arr = np.empty_like(raw)
+            arr[:, :, :3] = srgb_to_linear(raw[:, :, :3])
+            arr[:, :, 3] = raw[:, :, 3]
+            if tint is not None:
+                arr[:, :, :3] *= np.asarray(tint, dtype=np.float32)[None, None, :]
+            if force_mode is not None:
+                mode = force_mode
+            elif "glass" in tex_name.lower() or kind == TEX_WATER:
+                mode = 2
+            elif np.any(arr[:, :, 3] < 0.5):
+                mode = 1
+            else:
+                mode = 0
+        idx = len(self.tex_arrays)
+        self.tex_arrays.append(np.ascontiguousarray(arr))
+        self.tex_mode.append(mode)
+        self.tex_kind.append(kind)
+        em = [1.0 * emission, 0.75 * emission, 0.4 * emission] if emission > 0 else [0.0, 0.0, 0.0]
+        self.tex_emission.append(em)
+        self.cache[key] = idx
+        return idx
+
+
+class GeometryBuilder:
+    def __init__(self):
+        self.verts_chunks: list[np.ndarray] = []
+        self.obj_range: list[int] = [0]
+        self.tris: list[tuple[int, int, int]] = []
+        self.tri_uv: list[tuple[tuple[float, float], tuple[float, float], tuple[float, float]]] = []
+        self.tri_mat: list[int] = []
+        self.tri_obj: list[int] = []
+
+    def add_mesh(self, verts: np.ndarray, quads_with_uv_mat: list[tuple[tuple[int, int, int, int], list[tuple[float, float]], int]]) -> int:
+        oi = len(self.obj_range) - 1
+        base = self.obj_range[-1]
+        self.verts_chunks.append(verts.astype(np.float32))
+        for q, uvs, mat_id in quads_with_uv_mat:
+            self.tris.append((base + q[0], base + q[1], base + q[2]))
+            self.tri_uv.append((uvs[0], uvs[1], uvs[2]))
+            self.tri_mat.append(mat_id)
+            self.tri_obj.append(oi)
+
+            self.tris.append((base + q[0], base + q[2], base + q[3]))
+            self.tri_uv.append((uvs[0], uvs[2], uvs[3]))
+            self.tri_mat.append(mat_id)
+            self.tri_obj.append(oi)
+        self.obj_range.append(base + len(verts))
+        return oi
+
+    def add_ground_grid(self, size: int, mat_id: int) -> int:
+        half = size // 2
+        verts = []
+        quads = []
+        uv_unit = [(0.0, 0.0), (1.0, 0.0), (1.0, 1.0), (0.0, 1.0)]
+        for iy in range(-half, half):
+            for ix in range(-half, half):
+                b = len(verts)
+                verts.extend([
+                    (ix, iy, 0.0),
+                    (ix + 1, iy, 0.0),
+                    (ix + 1, iy + 1, 0.0),
+                    (ix, iy + 1, 0.0),
+                ])
+                quads.append(((b, b + 1, b + 2, b + 3), uv_unit, mat_id))
+        return self.add_mesh(np.asarray(verts, dtype=np.float32), quads)
+
+    def add_unit_cube(self, mat_side: int, mat_top: int, mat_bottom: int) -> int:
+        # Unit cube [-0.5, 0.5]^3 with upright UVs per face
+        verts = []
+        quads = []
+        faces = [
+            # +X, -X, +Y, -Y, +Z (top), -Z (bottom)
+            ([(0.5, -0.5, -0.5), (0.5, 0.5, -0.5), (0.5, 0.5, 0.5), (0.5, -0.5, 0.5)], mat_side),
+            ([(-0.5, 0.5, -0.5), (-0.5, -0.5, -0.5), (-0.5, -0.5, 0.5), (-0.5, 0.5, 0.5)], mat_side),
+            ([(0.5, 0.5, -0.5), (-0.5, 0.5, -0.5), (-0.5, 0.5, 0.5), (0.5, 0.5, 0.5)], mat_side),
+            ([(-0.5, -0.5, -0.5), (0.5, -0.5, -0.5), (0.5, -0.5, 0.5), (-0.5, -0.5, 0.5)], mat_side),
+            ([(-0.5, -0.5, 0.5), (0.5, -0.5, 0.5), (0.5, 0.5, 0.5), (-0.5, 0.5, 0.5)], mat_top),
+            ([(-0.5, 0.5, -0.5), (0.5, 0.5, -0.5), (0.5, -0.5, -0.5), (-0.5, -0.5, -0.5)], mat_bottom),
+        ]
+        uv_unit = [(0.0, 0.0), (1.0, 0.0), (1.0, 1.0), (0.0, 1.0)]
+        for pts, mid in faces:
+            b = len(verts)
+            verts.extend(pts)
+            quads.append(((b, b + 1, b + 2, b + 3), uv_unit, mid))
+        return self.add_mesh(np.asarray(verts, dtype=np.float32), quads)
+
+    def add_skin_box(self, size_px, center_px, uv_map, mat_id: int) -> int:
+        """Kotak pixel skin (16px = 1 blok) dengan UV 64x64."""
+        w, h, d = size_px[0] / 16.0, size_px[2] / 16.0, size_px[1] / 16.0
+        cx, cy, cz = center_px[0] / 16.0, -center_px[2] / 16.0, center_px[1] / 16.0
+        x0, x1 = cx - w / 2, cx + w / 2
+        y0, y1 = cy - h / 2, cy + h / 2
+        z0, z1 = cz - d / 2, cz + d / 2
+        faces = [
+            ("px", [(x1, y0, z0), (x1, y1, z0), (x1, y1, z1), (x1, y0, z1)]),
+            ("nx", [(x0, y1, z0), (x0, y0, z0), (x0, y0, z1), (x0, y1, z1)]),
+            ("py", [(x0, y1, z1), (x1, y1, z1), (x1, y0, z1), (x0, y0, z1)]),
+            ("ny", [(x0, y0, z0), (x1, y0, z0), (x1, y1, z0), (x0, y1, z0)]),
+            ("pz", [(x1, y0, z0), (x0, y0, z0), (x0, y0, z1), (x1, y0, z1)]),
+            ("nz", [(x0, y1, z0), (x1, y1, z0), (x1, y1, z1), (x0, y1, z1)]),
+        ]
+        verts = []
+        quads = []
+        for key, pts in faces:
+            b = len(verts)
+            verts.extend(pts)
+            u, v, fw, fh = uv_map[key]
+            u0, u1 = u / 64.0, (u + fw) / 64.0
+            v0, v1 = 1.0 - (v + fh) / 64.0, 1.0 - v / 64.0
+            quads.append(((b, b + 1, b + 2, b + 3), [(u0, v0), (u1, v0), (u1, v1), (u0, v1)], mat_id))
+        return self.add_mesh(np.asarray(verts, dtype=np.float32), quads)
+
+
+SKIN_UV = {
+    "head":  {"px": [0, 8, 8, 8],   "nx": [16, 8, 8, 8],  "py": [8, 0, 8, 8],   "ny": [16, 0, 8, 8],  "pz": [8, 8, 8, 8],   "nz": [24, 8, 8, 8]},
+    "torso": {"px": [16, 20, 4, 12], "nx": [28, 20, 4, 12], "py": [20, 16, 8, 4], "ny": [28, 16, 8, 4], "pz": [20, 20, 8, 12], "nz": [32, 20, 8, 12]},
+    "armR":  {"px": [40, 20, 4, 12], "nx": [48, 20, 4, 12], "py": [44, 16, 4, 4], "ny": [48, 16, 4, 4], "pz": [44, 20, 4, 12], "nz": [52, 20, 4, 12]},
+    "armL":  {"px": [32, 52, 4, 12], "nx": [40, 52, 4, 12], "py": [36, 48, 4, 4], "ny": [40, 48, 4, 4], "pz": [36, 52, 4, 12], "nz": [44, 52, 4, 12]},
+    "legR":  {"px": [0, 20, 4, 12],  "nx": [8, 20, 4, 12],  "py": [4, 16, 4, 4],  "ny": [8, 16, 4, 4],  "pz": [4, 20, 4, 12],  "nz": [12, 20, 4, 12]},
+    "legL":  {"px": [16, 52, 4, 12], "nx": [24, 52, 4, 12], "py": [20, 48, 4, 4], "ny": [24, 48, 4, 4], "pz": [20, 52, 4, 12], "nz": [28, 52, 4, 12]},
+}
+
+
+def build_dump(scene_path: Path, textures_dir: Path | None, out_path: Path,
+               frames_override: int | None = None, fps_override: int | None = None):
+    scene_data = json.loads(scene_path.read_text(encoding="utf-8"))
+    repo_root = Path(__file__).resolve().parent.parent.parent
+    resolver = TextureResolver(textures_dir, repo_root)
+    mats = MaterialRegistry(resolver)
+    geo = GeometryBuilder()
+
+    total_frames = frames_override or int(scene_data.get("frames", 96))
+    fps = fps_override or int(scene_data.get("fps", 24))
+
+    # 1. Ground (32x32 grass)
+    grass_ground_id = mats.get("grass_block", tint=(0.25, 0.5, 0.12), force_mode=0)
+    ground_oi = geo.add_ground_grid(32, grass_ground_id)
+    static_transforms: dict[int, np.ndarray] = {ground_oi: np.eye(4, dtype=np.float32)}
+
+    # 2. Objects
+    dynamic_blocks: list[tuple[int, dict]] = []
+    for obj in scene_data.get("objects", []):
+        if obj.get("type") != "block":
+            continue
+        mname = obj.get("material", "")
+        if mname == "grass_block":
+            mid_top = mats.get("grass_block_top", tint=(0.25, 0.5, 0.12))
+            mid_side = mats.get("grass_block_side")
+            mid_bot = mats.get("dirt")
+        elif mname == "oak_log":
+            mid_top = mats.get("oak_log_top")
+            mid_side = mats.get("oak_log")
+            mid_bot = mid_top
+        else:
+            emission = 2.0 if mname in ("glowstone", "sea_lantern", "shroomlight", "lantern", "soul_lantern") else 0.0
+            if mname in ("lava", "lava_still", "lava_flow"):
+                emission = 1.6
+            tint = (0.16, 0.8, 0.05) if "leaves" in mname else None
+            mid_side = mats.get(mname, tint=tint, emission=emission)
+            mid_top = mid_side
+            mid_bot = mid_side
+        oi = geo.add_unit_cube(mid_side, mid_top, mid_bot)
+        if obj.get("keys"):
+            dynamic_blocks.append((oi, obj))
+        else:
+            pos = convert(obj["position"])
+            sc = obj.get("scale", [1.0, 1.0, 1.0])
+            static_transforms[oi] = make_transform(pos, scale=(sc[0], sc[2], sc[1]))
+
+    # 3. Character
+    char_cfg = scene_data.get("character", {})
+    skin_key = char_cfg.get("skin", "steve")
+    skin_id = mats.get(skin_key, force_mode=0)
+    slim = "slim" in skin_key.lower() or skin_key.lower() == "alex"
+
+    legR_oi = geo.add_skin_box((4, 12, 4), (0, -6, 0), SKIN_UV["legR"], skin_id)
+    legL_oi = geo.add_skin_box((4, 12, 4), (0, -6, 0), SKIN_UV["legL"], skin_id)
+    torso_oi = geo.add_skin_box((8, 12, 4), (0, 0, 0), SKIN_UV["torso"], skin_id)
+    armR_oi = geo.add_skin_box((4, 12, 4), (0, -6, 0), SKIN_UV["armR"], skin_id)
+    armL_oi = geo.add_skin_box((4, 12, 4), (0, -6, 0), SKIN_UV["armL"], skin_id)
+    head_oi = geo.add_skin_box((8, 8, 8), (0, 4, 0), SKIN_UV["head"], skin_id)
+
+    n_obj = len(geo.obj_range) - 1
+    obj_mats = np.zeros((total_frames, n_obj, 4, 4), dtype=np.float32)
+    cam_mats = np.zeros((total_frames, 4, 4), dtype=np.float32)
+
+    for oi, mat in static_transforms.items():
+        obj_mats[:, oi] = mat
+
+    # Dynamic block transforms per frame
+    for oi, obj in dynamic_blocks:
+        keys = obj["keys"]
+        base_pos = obj["position"]
+        base_scale = obj.get("scale", [1.0, 1.0, 1.0])
+        for fi in range(total_frames):
+            frame = fi + 1
+            # Match Blender STEP/interpolated keys
+            # (interp_keys handles any position/scale keys cleanly)
+            if "position" in keys[0] and "scale" in keys[0]:
+                vals = interp_keys(keys, frame, ["position", "scale"])
+                p, s = vals["position"], vals["scale"]
+            elif "position" in keys[0]:
+                p = interp_keys(keys, frame, ["position"])["position"]
+                s = base_scale
+            elif "scale" in keys[0]:
+                p = base_pos
+                s = interp_keys(keys, frame, ["scale"])["scale"]
+            else:
+                p, s = base_pos, base_scale
+            obj_mats[fi, oi] = make_transform(convert(p), scale=(s[0], s[2], s[1]))
+
+    # Character & Camera animation per frame
+    path = char_cfg.get("path")
+    segments = char_cfg.get("segments", [])
+    default_anim = char_cfg.get("animation", "idle")
+    cam_track = scene_data.get("camera_track")
+    static_cam = None
+    if not cam_track:
+        cam_cfg = scene_data.get("camera", {"position": [0, 2, 5], "target": [0, 1, 0]})
+        static_cam = look_at_cam_mat(convert(cam_cfg["position"]), convert(cam_cfg["target"]))
+
+    arm_sx = 0.75 if slim else 1.0
+    prev_pose = {"armL": 0.0, "armR": 0.0, "legL": 0.0, "legR": 0.0, "torsoY": 0.0, "bob": 0.0}
+
+    for fi in range(total_frames):
+        frame = fi + 1
+        t = fi / fps
+        mode = default_anim
+        for seg in segments:
+            if seg["from"] <= frame <= seg["to"]:
+                mode = seg["animation"]
+                break
+
+        pose = {"armL": 0.0, "armR": 0.0, "legL": 0.0, "legR": 0.0, "torsoY": 0.0, "bob": 0.0}
+        if mode == "walk":
+            s = math.sin(t * 7.0)
+            pose.update(legL=s * 0.9, legR=-s * 0.9, armL=-s * 0.7, armR=s * 0.7,
+                        bob=abs(math.cos(t * 7.0)) * 0.045)
+        elif mode == "punch":
+            p = max(math.sin(t * 5.2), 0.0) ** 3
+            pose.update(armR=-1.45 * p, armL=0.18 * p, torsoY=0.22 * p)
+        else:
+            b = math.sin(t * 1.5) * 0.05
+            pose.update(armL=b, armR=-b)
+
+        for k in pose:
+            prev_pose[k] += (pose[k] - prev_pose[k]) * 0.35
+
+        if path:
+            pos = interp_keys(path, frame, ["position"])["position"]
+            nxt = interp_keys(path, min(frame + 1, total_frames), ["position"])["position"]
+            root_loc = convert([pos[0], prev_pose["bob"], pos[2]])
+            dx, dz = nxt[0] - pos[0], nxt[2] - pos[2]
+            yaw = math.atan2(dx, dz) if (dx or dz) else 0.0
+        else:
+            root_loc = (0.0, 0.0, prev_pose["bob"])
+            yaw = 0.0
+
+        root_m = make_transform(root_loc, rot_xyz=(0.0, 0.0, yaw))
+        obj_mats[fi, legR_oi] = root_m @ make_transform((2 / 16, 0, 12 / 16), (prev_pose["legR"], 0, 0))
+        obj_mats[fi, legL_oi] = root_m @ make_transform((-2 / 16, 0, 12 / 16), (prev_pose["legL"], 0, 0))
+        obj_mats[fi, torso_oi] = root_m @ make_transform((0, 0, 18 / 16), (0, prev_pose["torsoY"], 0))
+        obj_mats[fi, armR_oi] = root_m @ make_transform((6 / 16, 0, 24 / 16), (prev_pose["armR"], 0, 0), (arm_sx, 1.0, 1.0))
+        obj_mats[fi, armL_oi] = root_m @ make_transform((-6 / 16, 0, 24 / 16), (prev_pose["armL"], 0, 0), (arm_sx, 1.0, 1.0))
+        obj_mats[fi, head_oi] = root_m @ make_transform((0, 0, 24 / 16))
+
+        if cam_track:
+            vals = interp_keys(cam_track, frame, ["position", "target"])
+            cam_mats[fi] = look_at_cam_mat(convert(vals["position"]), convert(vals["target"]))
+        else:
+            cam_mats[fi] = static_cam
+
+    # Lights (match scene lighting: Sun + Fill + Sky)
+    sun_dir = -euler_xyz(0.9, 0.2, 0.6) @ np.array([0.0, 0.0, -1.0], dtype=np.float32)
+    fill_dir = -euler_xyz(0.9, 0.2, 0.6 + math.pi) @ np.array([0.0, 0.0, -1.0], dtype=np.float32)
+
+    sky = np.tile(np.array([[0.3, 0.5, 0.8]], dtype=np.float32), (total_frames, 1))
+    amb = np.tile(np.array([[0.3 * 0.8, 0.5 * 0.8, 0.8 * 0.8]], dtype=np.float32), (total_frames, 1))
+    sun_e = np.full(total_frames, 3.0, dtype=np.float32)
+    fill_e = np.full(total_frames, 1.2, dtype=np.float32)
+    black = np.zeros(total_frames, dtype=bool)
+
+    verts = np.concatenate(geo.verts_chunks) if geo.verts_chunks else np.zeros((0, 3), dtype=np.float32)
+    save = dict(
+        verts=verts,
+        tris=np.asarray(geo.tris, dtype=np.int64),
+        tri_uv=np.asarray(geo.tri_uv, dtype=np.float32),
+        tri_mat=np.asarray(geo.tri_mat, dtype=np.int64),
+        tri_obj=np.asarray(geo.tri_obj, dtype=np.int64),
+        obj_range=np.asarray(geo.obj_range, dtype=np.int64),
+        obj_mats=obj_mats,
+        cam_mats=cam_mats,
+        sky=sky,
+        amb=amb,
+        sun_energy=sun_e,
+        fill_energy=fill_e,
+        black_frames=black,
+        frame_start=np.array(1, dtype=np.int64),
+        fps=np.array(fps, dtype=np.int64),
+        fov_y=np.array(math.radians(55.0), dtype=np.float32),
+        sun_dir=sun_dir.astype(np.float32),
+        fill_dir=fill_dir.astype(np.float32),
+        sun_color=np.ones(3, dtype=np.float32),
+        fill_color=np.ones(3, dtype=np.float32),
+        tex_alpha_mode=np.asarray(mats.tex_mode, dtype=np.int64),
+        tex_kind=np.asarray(mats.tex_kind, dtype=np.int64),
+        tex_emission=np.asarray(mats.tex_emission, dtype=np.float32),
+        tex_count=np.array(len(mats.tex_arrays), dtype=np.int64),
+        shader_name=np.array(str(scene_data.get("shader", "") or "")),
+    )
+    for i, arr in enumerate(mats.tex_arrays):
+        save[f"tex_{i}"] = arr
+
+    out_path.parent.mkdir(parents=True, exist_ok=True)
+    np.savez(out_path, **save)
+    print(f"SCENE_DUMP: {out_path} frames={total_frames} fps={fps} objects={n_obj} tris={len(geo.tris)} tex={len(mats.tex_arrays)}")
+
+
+def main():
+    ap = argparse.ArgumentParser()
+    ap.add_argument("--scene", default="Render/demo_scene.json")
+    ap.add_argument("--textures", default=None)
+    ap.add_argument("--out", default="dump.npz")
+    ap.add_argument("--frames", type=int, default=None)
+    ap.add_argument("--fps", type=int, default=None)
+    args = ap.parse_args()
+    tex_dir = Path(args.textures) if args.textures else None
+    build_dump(Path(args.scene), tex_dir, Path(args.out), args.frames, args.fps)
+
+
+if __name__ == "__main__":
+    main()

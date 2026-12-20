@@ -1,0 +1,14 @@
+{
+  "format": "studio-movement",
+  "version": 1,
+  "entity": "zombie",
+  "movement": "idle",
+  "status": "spec",
+  "source": "Pose khas zombie vanilla: kedua lengan terentang horizontal ke depan. Jalan/serang pakai player/walk.json + player/punch.json lewat model humanoid (Assets/Mob/Model/zombie.json).",
+  "pose": {
+    "arm_left_pitch_deg": -90,
+    "arm_right_pitch_deg": -90
+  },
+  "walk": "player/walk.json",
+  "attack": "player/punch.json"
+}

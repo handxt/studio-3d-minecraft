@@ -1,0 +1,14 @@
+{
+  "format": "studio-movement",
+  "version": 1,
+  "entity": "player",
+  "movement": "idle",
+  "status": "implemented",
+  "loop": true,
+  "source": "Render/fast_engine/dump_scene.py (jangan sampai beda angka)",
+  "armSwingAmplitude": 0.05,
+  "armSwingSpeed": 1.5,
+  "bob": 0.0,
+  "legs": "diam",
+  "head": "diam"
+}

@@ -1,0 +1,487 @@
+{
+  "format": "studio-mob-roster",
+  "generated_from": "Assets/Mob/Texture (texture entity hasil extract jar)",
+  "total_texture_files": 743,
+  "groups": [
+    {
+      "group": "allay",
+      "textures": 1,
+      "geo": "pending",
+      "movement": "pending"
+    },
+    {
+      "group": "armadillo",
+      "textures": 2,
+      "geo": "pending",
+      "movement": "pending"
+    },
+    {
+      "group": "armorstand",
+      "textures": 1,
+      "geo": "pending",
+      "movement": "pending"
+    },
+    {
+      "group": "axolotl",
+      "textures": 10,
+      "geo": "pending",
+      "movement": "pending"
+    },
+    {
+      "group": "banner",
+      "textures": 44,
+      "geo": "pending",
+      "movement": "pending"
+    },
+    {
+      "group": "bat",
+      "textures": 1,
+      "geo": "pending",
+      "movement": "pending"
+    },
+    {
+      "group": "beacon",
+      "textures": 1,
+      "geo": "pending",
+      "movement": "pending"
+    },
+    {
+      "group": "bear",
+      "textures": 2,
+      "geo": "pending",
+      "movement": "pending"
+    },
+    {
+      "group": "bee",
+      "textures": 9,
+      "geo": "pending",
+      "movement": "pending"
+    },
+    {
+      "group": "bell",
+      "textures": 1,
+      "geo": "pending",
+      "movement": "pending"
+    },
+    {
+      "group": "blaze",
+      "textures": 1,
+      "geo": "pending",
+      "movement": "pending"
+    },
+    {
+      "group": "boat",
+      "textures": 11,
+      "geo": "pending",
+      "movement": "pending"
+    },
+    {
+      "group": "breeze",
+      "textures": 3,
+      "geo": "pending",
+      "movement": "pending"
+    },
+    {
+      "group": "camel",
+      "textures": 3,
+      "geo": "pending",
+      "movement": "pending"
+    },
+    {
+      "group": "cat",
+      "textures": 26,
+      "geo": "pending",
+      "movement": "pending"
+    },
+    {
+      "group": "chest",
+      "textures": 22,
+      "geo": "pending",
+      "movement": "pending"
+    },
+    {
+      "group": "chest_boat",
+      "textures": 11,
+      "geo": "pending",
+      "movement": "pending"
+    },
+    {
+      "group": "chicken",
+      "textures": 6,
+      "geo": "pending",
+      "movement": "pending"
+    },
+    {
+      "group": "conduit",
+      "textures": 7,
+      "geo": "pending",
+      "movement": "pending"
+    },
+    {
+      "group": "copper_golem",
+      "textures": 8,
+      "geo": "pending",
+      "movement": "pending"
+    },
+    {
+      "group": "cow",
+      "textures": 10,
+      "geo": "pending",
+      "movement": "pending"
+    },
+    {
+      "group": "creaking",
+      "textures": 2,
+      "geo": "pending",
+      "movement": "pending"
+    },
+    {
+      "group": "creeper",
+      "textures": 2,
+      "geo": "pending",
+      "movement": "pending"
+    },
+    {
+      "group": "cushion",
+      "textures": 16,
+      "geo": "pending",
+      "movement": "pending"
+    },
+    {
+      "group": "decorated_pot",
+      "textures": 25,
+      "geo": "pending",
+      "movement": "pending"
+    },
+    {
+      "group": "dolphin",
+      "textures": 2,
+      "geo": "pending",
+      "movement": "pending"
+    },
+    {
+      "group": "enchantment",
+      "textures": 1,
+      "geo": "pending",
+      "movement": "pending"
+    },
+    {
+      "group": "end_crystal",
+      "textures": 2,
+      "geo": "pending",
+      "movement": "pending"
+    },
+    {
+      "group": "end_portal",
+      "textures": 2,
+      "geo": "pending",
+      "movement": "pending"
+    },
+    {
+      "group": "enderdragon",
+      "textures": 4,
+      "geo": "pending",
+      "movement": "pending"
+    },
+    {
+      "group": "enderman",
+      "textures": 2,
+      "geo": "pending",
+      "movement": "pending"
+    },
+    {
+      "group": "endermite",
+      "textures": 1,
+      "geo": "pending",
+      "movement": "pending"
+    },
+    {
+      "group": "equipment",
+      "textures": 85,
+      "geo": "pending",
+      "movement": "pending"
+    },
+    {
+      "group": "experience",
+      "textures": 1,
+      "geo": "pending",
+      "movement": "pending"
+    },
+    {
+      "group": "fish",
+      "textures": 17,
+      "geo": "pending",
+      "movement": "pending"
+    },
+    {
+      "group": "fishing",
+      "textures": 1,
+      "geo": "pending",
+      "movement": "pending"
+    },
+    {
+      "group": "fox",
+      "textures": 8,
+      "geo": "pending",
+      "movement": "pending"
+    },
+    {
+      "group": "frog",
+      "textures": 3,
+      "geo": "pending",
+      "movement": "pending"
+    },
+    {
+      "group": "ghast",
+      "textures": 5,
+      "geo": "pending",
+      "movement": "pending"
+    },
+    {
+      "group": "goat",
+      "textures": 2,
+      "geo": "pending",
+      "movement": "pending"
+    },
+    {
+      "group": "guardian",
+      "textures": 3,
+      "geo": "pending",
+      "movement": "pending"
+    },
+    {
+      "group": "hoglin",
+      "textures": 4,
+      "geo": "pending",
+      "movement": "pending"
+    },
+    {
+      "group": "horse",
+      "textures": 30,
+      "geo": "pending",
+      "movement": "pending"
+    },
+    {
+      "group": "illager",
+      "textures": 8,
+      "geo": "pending",
+      "movement": "pending"
+    },
+    {
+      "group": "iron_golem",
+      "textures": 4,
+      "geo": "pending",
+      "movement": "pending"
+    },
+    {
+      "group": "lead_knot",
+      "textures": 1,
+      "geo": "pending",
+      "movement": "pending"
+    },
+    {
+      "group": "llama",
+      "textures": 9,
+      "geo": "pending",
+      "movement": "pending"
+    },
+    {
+      "group": "minecart",
+      "textures": 1,
+      "geo": "pending",
+      "movement": "pending"
+    },
+    {
+      "group": "nautilus",
+      "textures": 4,
+      "geo": "pending",
+      "movement": "pending"
+    },
+    {
+      "group": "panda",
+      "textures": 14,
+      "geo": "pending",
+      "movement": "pending"
+    },
+    {
+      "group": "parrot",
+      "textures": 5,
+      "geo": "pending",
+      "movement": "pending"
+    },
+    {
+      "group": "phantom",
+      "textures": 2,
+      "geo": "pending",
+      "movement": "pending"
+    },
+    {
+      "group": "pig",
+      "textures": 6,
+      "geo": "pending",
+      "movement": "pending"
+    },
+    {
+      "group": "piglin",
+      "textures": 5,
+      "geo": "pending",
+      "movement": "pending"
+    },
+    {
+      "group": "player",
+      "textures": 18,
+      "geo": "humanoid (Assets/Mob/Model)",
+      "movement": "player-shared (Assets/Movement/player)"
+    },
+    {
+      "group": "projectiles",
+      "textures": 4,
+      "geo": "pending",
+      "movement": "pending"
+    },
+    {
+      "group": "rabbit",
+      "textures": 16,
+      "geo": "pending",
+      "movement": "pending"
+    },
+    {
+      "group": "sheep",
+      "textures": 5,
+      "geo": "pending",
+      "movement": "pending"
+    },
+    {
+      "group": "shield",
+      "textures": 45,
+      "geo": "pending",
+      "movement": "pending"
+    },
+    {
+      "group": "shulker",
+      "textures": 18,
+      "geo": "pending",
+      "movement": "pending"
+    },
+    {
+      "group": "silverfish",
+      "textures": 1,
+      "geo": "pending",
+      "movement": "pending"
+    },
+    {
+      "group": "skeleton",
+      "textures": 7,
+      "geo": "humanoid (Assets/Mob/Model)",
+      "movement": "player-shared (Assets/Movement/player)"
+    },
+    {
+      "group": "slime",
+      "textures": 2,
+      "geo": "pending",
+      "movement": "pending"
+    },
+    {
+      "group": "sniffer",
+      "textures": 2,
+      "geo": "pending",
+      "movement": "pending"
+    },
+    {
+      "group": "snow_golem",
+      "textures": 1,
+      "geo": "pending",
+      "movement": "pending"
+    },
+    {
+      "group": "spider",
+      "textures": 3,
+      "geo": "pending",
+      "movement": "pending"
+    },
+    {
+      "group": "squid",
+      "textures": 4,
+      "geo": "pending",
+      "movement": "pending"
+    },
+    {
+      "group": "strider",
+      "textures": 4,
+      "geo": "pending",
+      "movement": "pending"
+    },
+    {
+      "group": "sulfur_cube",
+      "textures": 4,
+      "geo": "pending",
+      "movement": "pending"
+    },
+    {
+      "group": "tadpole",
+      "textures": 1,
+      "geo": "pending",
+      "movement": "pending"
+    },
+    {
+      "group": "trident",
+      "textures": 2,
+      "geo": "pending",
+      "movement": "pending"
+    },
+    {
+      "group": "turtle",
+      "textures": 2,
+      "geo": "pending",
+      "movement": "pending"
+    },
+    {
+      "group": "villager",
+      "textures": 35,
+      "geo": "pending",
+      "movement": "pending"
+    },
+    {
+      "group": "wandering_trader",
+      "textures": 1,
+      "geo": "pending",
+      "movement": "pending"
+    },
+    {
+      "group": "warden",
+      "textures": 5,
+      "geo": "pending",
+      "movement": "pending"
+    },
+    {
+      "group": "witch",
+      "textures": 1,
+      "geo": "pending",
+      "movement": "pending"
+    },
+    {
+      "group": "wither",
+      "textures": 3,
+      "geo": "pending",
+      "movement": "pending"
+    },
+    {
+      "group": "wolf",
+      "textures": 59,
+      "geo": "pending",
+      "movement": "pending"
+    },
+    {
+      "group": "zombie",
+      "textures": 8,
+      "geo": "humanoid (Assets/Mob/Model)",
+      "movement": "player-shared (Assets/Movement/player)"
+    },
+    {
+      "group": "zombie_villager",
+      "textures": 35,
+      "geo": "pending",
+      "movement": "pending"
+    }
+  ]
+}

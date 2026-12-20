@@ -1,0 +1,20 @@
+*.log
+
+# Repo ini PRIVAT (konsumsi pemilik sendiri, dibaca AI lewat konektor GitHub):
+# texture/model vanilla di Assets/ SENGAJA ke-track di sini. JANGAN jadikan
+# repo ini publik tanpa menghapusnya dulu — lihat LICENSE-MOJANG.md.
+# Regenerasi dari jar: Setting\tools\extract_vanilla.ps1
+
+# Bundle Colab (mengandung texture vanilla di textures/)
+Render/studio_bundle.zip
+
+# Output hasil kerja (video/frame/scene export — jangan ke-push)
+Output/**/*.mp4
+Output/**/*.png
+Output/exports/*.json
+
+# Misc
+__pycache__/
+*.pyc
+.DS_Store
+Thumbs.db

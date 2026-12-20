@@ -1,0 +1,16 @@
+{
+  "format": "studio-movements-index",
+  "version": 2,
+  "player": {
+    "idle": "player/idle.json",
+    "walk": "player/walk.json",
+    "punch": "player/punch.json",
+    "run": "player/run.json"
+  },
+  "humanoid_mobs": ["zombie", "husk", "drowned", "skeleton", "stray", "wither_skeleton"],
+  "humanoid_overrides": {
+    "zombie": "humanoid/zombie.json"
+  },
+  "roster": "mobs.json",
+  "_note": "File per jenis gerakan (player/) adalah sumber angka animasi. Renderer (Render/fast_engine/dump_scene.py) harus tetap sinkron dengan file-file ini. Status per mob ada di mobs.json (hasil generate dari folder texture Mob/Texture)."
+}

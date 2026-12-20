@@ -1,0 +1,56 @@
+{
+  "format": "studio-shader",
+  "version": 1,
+  "name": "complementary",
+  "description": "Gaya Complementary Java: warna cerah & bersih, cahaya matahari crisp, pantulan air jernih dengan kilau ombak, bloom halus pada blok menyala.",
+  "sky": {
+    "zenith": [0.14, 0.42, 0.90],
+    "horizon": [0.60, 0.82, 0.98],
+    "sun_glow": [1.0, 0.92, 0.70],
+    "sun_glow_power": 18.0,
+    "sun_glow_intensity": 0.48,
+    "sun_disc": 0.9982
+  },
+  "lighting": {
+    "sun_tint": [1.08, 0.99, 0.88],
+    "sun_boost": 1.12,
+    "shadow_tint": [0.78, 0.88, 1.12],
+    "ambient_boost": 1.08,
+    "hemi_sky_boost": 0.22,
+    "emissive_boost": 1.45,
+    "emissive_tint": [1.0, 0.80, 0.50]
+  },
+  "wind": {
+    "enabled": true,
+    "speed": 2.3,
+    "foliage_amp": 0.045,
+    "plant_amp": 0.065,
+    "water_amp": 0.025
+  },
+  "water": {
+    "tint": [0.10, 0.48, 0.64],
+    "alpha": 0.74,
+    "fresnel_power": 3.2,
+    "fresnel_strength": 0.72,
+    "specular_strength": 0.95,
+    "specular_power": 56.0,
+    "ripple_scale": 2.6,
+    "ripple_speed": 2.2,
+    "ripple_strength": 0.15
+  },
+  "atmosphere": {
+    "fog_start": 18.0,
+    "fog_end": 75.0,
+    "fog_density": 0.55
+  },
+  "post": {
+    "tone_map": "aces",
+    "exposure": 1.05,
+    "saturation": 1.16,
+    "contrast": 1.07,
+    "bloom_threshold": 0.92,
+    "bloom_strength": 0.24,
+    "bloom_radius": 6,
+    "vignette": 0.12
+  }
+}

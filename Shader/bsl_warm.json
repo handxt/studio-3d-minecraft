@@ -1,0 +1,56 @@
+{
+  "format": "studio-shader",
+  "version": 1,
+  "name": "bsl_warm",
+  "description": "Gaya BSL Golden Hour: cahaya keemasan hangat, kabut atmosfer lembut, bloom dreamy, dedaunan bergoyang halus, air biru-toska tenang.",
+  "sky": {
+    "zenith": [0.22, 0.40, 0.76],
+    "horizon": [0.88, 0.74, 0.62],
+    "sun_glow": [1.0, 0.76, 0.42],
+    "sun_glow_power": 11.0,
+    "sun_glow_intensity": 0.65,
+    "sun_disc": 0.9978
+  },
+  "lighting": {
+    "sun_tint": [1.18, 0.93, 0.68],
+    "sun_boost": 1.14,
+    "shadow_tint": [0.76, 0.82, 1.06],
+    "ambient_boost": 1.02,
+    "hemi_sky_boost": 0.20,
+    "emissive_boost": 1.55,
+    "emissive_tint": [1.0, 0.76, 0.44]
+  },
+  "wind": {
+    "enabled": true,
+    "speed": 1.9,
+    "foliage_amp": 0.04,
+    "plant_amp": 0.055,
+    "water_amp": 0.02
+  },
+  "water": {
+    "tint": [0.12, 0.46, 0.56],
+    "alpha": 0.72,
+    "fresnel_power": 3.0,
+    "fresnel_strength": 0.75,
+    "specular_strength": 1.05,
+    "specular_power": 44.0,
+    "ripple_scale": 2.2,
+    "ripple_speed": 1.7,
+    "ripple_strength": 0.13
+  },
+  "atmosphere": {
+    "fog_start": 14.0,
+    "fog_end": 65.0,
+    "fog_density": 0.65
+  },
+  "post": {
+    "tone_map": "aces",
+    "exposure": 1.04,
+    "saturation": 1.12,
+    "contrast": 1.08,
+    "bloom_threshold": 0.85,
+    "bloom_strength": 0.30,
+    "bloom_radius": 7,
+    "vignette": 0.16
+  }
+}

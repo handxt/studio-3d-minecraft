@@ -1,0 +1,41 @@
+# Studio 3D Minecraft
+
+Studio buat bikin **video animasi gaya Minecraft**: atur scene
+(karakter, gerakan, kamera) lewat `scene.json` (atau script Blender
+`scene.py`), lalu render cepat pakai `Render/fast_engine/` sampai jadi MP4.
+
+> **Untuk AI / Agent: mulai baca dari [`Setting/README.md`](Setting/README.md)**
+> (daftar pustaka pusat) dan [`Assets/INDEX.md`](Assets/INDEX.md) sebelum
+> menyentuh kode atau folder `Assets/`.
+
+## Quick start
+
+```powershell
+# 1. Generate demo scene 12 detik (opsional)
+python Render\build_demo_scene.py
+
+# 2. Dump scene.json -> dump.npz (tanpa Blender)
+python Render\fast_engine\dump_scene.py --scene Render\demo_scene.json --out dump.npz
+
+# 3. Preview frame PNG
+python Render\fast_engine\fast_render.py --dump dump.npz --only 1,150,240 --preview-dir Output\frames --resx 1280 --resy 720
+
+# 4. Render full MP4
+python Render\fast_engine\fast_render.py --dump dump.npz --out Output\renders\demo.mp4 --resx 1280 --resy 720 --fps 24
+```
+
+## Struktur
+
+```
+/Setting/               daftar pustaka (.md) + tools maintenance (tools/)
+/Assets/                library aset (Block/, Font/, Item/, Mob/, Particle/, Player/, Movement/)
+/Camera/                preset & konvensi kamera (demo_track.json)
+/Shader/                preset shader (rencana integrasi)
+/Render/                build_demo_scene.py + fast_engine/ (dump_scene, extract_dump, fast_render)
+/Output/                hasil render MP4, frame PNG, dan export scene.json (gitignored)
+```
+
+## Lisensi aset (penting)
+
+- **Semua texture/skin murni vanilla dari jar Minecraft pemilik** (repo privat ini, konsumsi pemilik) — lihat [`LICENSE-MOJANG.md`](LICENSE-MOJANG.md).
+- Regenerasi lokal dari jar Minecraft: `powershell -ExecutionPolicy Bypass -File Setting\tools\extract_vanilla.ps1`.

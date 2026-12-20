@@ -1,0 +1,14 @@
+{
+  "format": "studio-movement",
+  "version": 1,
+  "entity": "player",
+  "movement": "punch",
+  "status": "implemented",
+  "loop": true,
+  "source": "Render/fast_engine/dump_scene.py (jangan sampai beda angka)",
+  "phaseSpeed": 5.2,
+  "armRightAmplitude": -1.45,
+  "armLeftAmplitude": 0.18,
+  "torsoTwist": 0.22,
+  "curve": "pow(max(sin(phase), 0), 3)"
+}
