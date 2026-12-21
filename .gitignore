@@ -8,9 +8,10 @@
 # Bundle Colab (mengandung texture vanilla di textures/)
 Render/studio_bundle.zip
 
-# Output hasil kerja (video/frame/scene export — jangan ke-push)
+# Output hasil kerja (video/frame/scene export/bundle — jangan ke-push)
 Output/**/*.mp4
 Output/**/*.png
+Output/**/*.zip
 Output/exports/*.json
 
 # Misc

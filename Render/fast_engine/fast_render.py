@@ -30,7 +30,7 @@ from shader_loader import (
 )
 
 TILE = 16
-MAX_MIP = 3
+MAX_MIP = 6
 
 
 # --------------------------------------------------------------------- kernels
@@ -237,7 +237,7 @@ def raster_opaque(sxy, w, uv, tex_id, trip_mip, sun_s, fill_s, nrm, wpos,
                                         cj = 0
                                     elif cj >= sh_h:
                                         cj = sh_h - 1
-                                    if shadow[cj, ci] >= sd - sh_bias:
+                                    if shadow[cj, ci] <= sd + sh_bias:
                                         lit += 1.0
                             sh = lit * 0.1111111111111111
                     if use_shader:
@@ -1025,7 +1025,53 @@ class Engine:
         mxx = tri_sxy[:, :, 0].max(axis=1)
         mny = tri_sxy[:, :, 1].min(axis=1)
         mxy = tri_sxy[:, :, 1].max(axis=1)
-        vis = (tri_w.min(axis=1) > 0.12) & (mxx >= 0) & (mnx < W) & (mxy >= 0) & (mny < H)
+        # Clip triangles straddling the near plane (w = 0.12) so large ground/road quads never vanish near camera
+        NEAR_W = 0.12
+        w_min = tri_w.min(axis=1)
+        w_max = tri_w.max(axis=1)
+        vis = (w_min > NEAR_W) & (mxx >= 0) & (mnx < W) & (mxy >= 0) & (mny < H)
+
+        cross_idx = np.nonzero((w_min <= NEAR_W) & (w_max > NEAR_W))[0]
+        c_sxy_list, c_w_list, c_uv_list, c_tex_list = [], [], [], []
+        c_mip_list, c_sun_list, c_fill_list, c_nrm_list, c_wp_list, c_mode_list = [], [], [], [], [], []
+        if cross_idx.size:
+            tri_view = view[self.tris[cross_idx]]
+            for ci, ti in enumerate(cross_idx):
+                vw = tri_w[ti]
+                vp = tri_view[ci]
+                wp_t = tri_wp[ti]
+                uv_t = self.tri_uv[ti]
+                poly_v, poly_wp, poly_uv, poly_w = [], [], [], []
+                for k in range(3):
+                    kn = (k + 1) % 3
+                    wk, wkn = float(vw[k]), float(vw[kn])
+                    ink, inkn = wk > NEAR_W, wkn > NEAR_W
+                    if ink:
+                        poly_v.append(vp[k]); poly_wp.append(wp_t[k]); poly_uv.append(uv_t[k]); poly_w.append(wk)
+                    if ink != inkn:
+                        t_c = (NEAR_W - wk) / (wkn - wk)
+                        poly_v.append(vp[k] + (vp[kn] - vp[k]) * t_c)
+                        poly_wp.append(wp_t[k] + (wp_t[kn] - wp_t[k]) * t_c)
+                        poly_uv.append(uv_t[k] + (uv_t[kn] - uv_t[k]) * t_c)
+                        poly_w.append(NEAR_W)
+                for j in range(1, len(poly_v) - 1):
+                    sub_v = np.stack([poly_v[0], poly_v[j], poly_v[j + 1]], axis=0)
+                    sub_w = np.array([poly_w[0], poly_w[j], poly_w[j + 1]], dtype=np.float32)
+                    sub_sx = W * 0.5 + f * (sub_v[:, 0] / sub_w)
+                    sub_sy = H * 0.5 - f * (sub_v[:, 1] / sub_w)
+                    if sub_sx.max() < 0 or sub_sx.min() >= W or sub_sy.max() < 0 or sub_sy.min() >= H:
+                        continue
+                    c_sxy_list.append(np.stack([sub_sx, sub_sy], axis=1).astype(np.float32))
+                    c_w_list.append(sub_w)
+                    c_uv_list.append(np.stack([poly_uv[0], poly_uv[j], poly_uv[j + 1]], axis=0).astype(np.float32))
+                    c_tex_list.append(int(self.tri_tex[ti]))
+                    c_mip_list.append(0)
+                    c_sun_list.append(float(sun_s_all[ti]))
+                    c_fill_list.append(float(fill_s_all[ti]))
+                    c_nrm_list.append(nrm[ti])
+                    c_wp_list.append(np.stack([poly_wp[0], poly_wp[j], poly_wp[j + 1]], axis=0).astype(np.float32))
+                    c_mode_list.append(int(tri_mode[ti]))
+
         tu = self._tu
         tv = self._tv
         density = np.maximum(tu / np.maximum(mxx - mnx, 1e-6),
@@ -1087,23 +1133,44 @@ class Engine:
         # ---- opaque + cutout
         t0 = time.perf_counter()
         oidx = np.nonzero(vis & (tri_mode != 2))[0]
-        if oidx.size:
-            raster_opaque(np.ascontiguousarray(tri_sxy[oidx]),
-                          np.ascontiguousarray(tri_w[oidx]),
-                          np.ascontiguousarray(self.tri_uv[oidx]),
-                          np.ascontiguousarray(self.tri_tex[oidx]),
-                          np.ascontiguousarray(trip_mip[oidx]),
-                          np.ascontiguousarray(sun_s_all[oidx]),
-                          np.ascontiguousarray(fill_s_all[oidx]),
-                          np.ascontiguousarray(nrm[oidx]),
-                          np.ascontiguousarray(tri_wp[oidx]),
+        c_modes = np.asarray(c_mode_list, dtype=np.int64) if c_mode_list else np.zeros(0, dtype=np.int64)
+        c_oidx = np.nonzero(c_modes != 2)[0]
+        if oidx.size or c_oidx.size:
+            o_sxy = tri_sxy[oidx]
+            o_w = tri_w[oidx]
+            o_uv = self.tri_uv[oidx]
+            o_tex = self.tri_tex[oidx]
+            o_mip = trip_mip[oidx]
+            o_sun = sun_s_all[oidx]
+            o_fill = fill_s_all[oidx]
+            o_nrm = nrm[oidx]
+            o_wp = tri_wp[oidx]
+            if c_oidx.size:
+                o_sxy = np.concatenate([o_sxy, np.asarray([c_sxy_list[k] for k in c_oidx], dtype=np.float32)])
+                o_w = np.concatenate([o_w, np.asarray([c_w_list[k] for k in c_oidx], dtype=np.float32)])
+                o_uv = np.concatenate([o_uv, np.asarray([c_uv_list[k] for k in c_oidx], dtype=np.float32)])
+                o_tex = np.concatenate([o_tex, np.asarray([c_tex_list[k] for k in c_oidx], dtype=np.int64)])
+                o_mip = np.concatenate([o_mip, np.asarray([c_mip_list[k] for k in c_oidx], dtype=np.int64)])
+                o_sun = np.concatenate([o_sun, np.asarray([c_sun_list[k] for k in c_oidx], dtype=np.float32)])
+                o_fill = np.concatenate([o_fill, np.asarray([c_fill_list[k] for k in c_oidx], dtype=np.float32)])
+                o_nrm = np.concatenate([o_nrm, np.asarray([c_nrm_list[k] for k in c_oidx], dtype=np.float32)])
+                o_wp = np.concatenate([o_wp, np.asarray([c_wp_list[k] for k in c_oidx], dtype=np.float32)])
+            raster_opaque(np.ascontiguousarray(o_sxy),
+                          np.ascontiguousarray(o_w),
+                          np.ascontiguousarray(o_uv),
+                          np.ascontiguousarray(o_tex),
+                          np.ascontiguousarray(o_mip),
+                          np.ascontiguousarray(o_sun),
+                          np.ascontiguousarray(o_fill),
+                          np.ascontiguousarray(o_nrm),
+                          np.ascontiguousarray(o_wp),
                           self.atlas, self.tex_y0l, self.tex_wl, self.tex_hl, self.tex_mode,
                           self.emission, color, depth,
                           eff_amb, eff_sun_col, self.fill_col,
                           shadow, bool(self.use_shadow), self.s_right, self.s_up, self.to_sun,
                           np.float32(self.sh_min_u), np.float32(self.sh_max_u - self.sh_min_u),
                           np.float32(self.sh_min_v), np.float32(self.sh_max_v - self.sh_min_v),
-                          SW, SH, np.float32(0.15), W, H, self.tex_levels,
+                          SW, SH, np.float32(0.08), W, H, self.tex_levels,
                           bool(self.use_shader), self.sh_shadow_tint, np.float32(self.sh_hemi_boost),
                           np.float32(self.sh_em_boost), self.sh_em_tint, self.sh_horizon,
                           np.float32(self.fog_start), np.float32(self.fog_span), np.float32(self.fog_density))
@@ -1112,26 +1179,46 @@ class Engine:
         # ---- blend (water near->far with water_depth + glass far->near)
         t0 = time.perf_counter()
         bidx = np.nonzero(vis & (tri_mode == 2))[0]
-        if bidx.size:
-            b_kind = self.tex_kind[self.tri_tex[bidx]]
-            g_bidx = bidx[b_kind != TEX_WATER]
-            w_bidx = bidx[b_kind == TEX_WATER]
+        c_bidx = np.nonzero(c_modes == 2)[0]
+        if bidx.size or c_bidx.size:
+            b_sxy = tri_sxy[bidx]
+            b_w = tri_w[bidx]
+            b_uv = self.tri_uv[bidx]
+            b_tex = self.tri_tex[bidx]
+            b_mip = trip_mip[bidx]
+            b_sun = sun_s_all[bidx]
+            b_fill = fill_s_all[bidx]
+            b_nrm = nrm[bidx]
+            b_wp = tri_wp[bidx]
+            if c_bidx.size:
+                b_sxy = np.concatenate([b_sxy, np.asarray([c_sxy_list[k] for k in c_bidx], dtype=np.float32)])
+                b_w = np.concatenate([b_w, np.asarray([c_w_list[k] for k in c_bidx], dtype=np.float32)])
+                b_uv = np.concatenate([b_uv, np.asarray([c_uv_list[k] for k in c_bidx], dtype=np.float32)])
+                b_tex = np.concatenate([b_tex, np.asarray([c_tex_list[k] for k in c_bidx], dtype=np.int64)])
+                b_mip = np.concatenate([b_mip, np.asarray([c_mip_list[k] for k in c_bidx], dtype=np.int64)])
+                b_sun = np.concatenate([b_sun, np.asarray([c_sun_list[k] for k in c_bidx], dtype=np.float32)])
+                b_fill = np.concatenate([b_fill, np.asarray([c_fill_list[k] for k in c_bidx], dtype=np.float32)])
+                b_nrm = np.concatenate([b_nrm, np.asarray([c_nrm_list[k] for k in c_bidx], dtype=np.float32)])
+                b_wp = np.concatenate([b_wp, np.asarray([c_wp_list[k] for k in c_bidx], dtype=np.float32)])
+            b_kind = self.tex_kind[b_tex]
+            g_loc = np.nonzero(b_kind != TEX_WATER)[0]
+            w_loc = np.nonzero(b_kind == TEX_WATER)[0]
             parts = []
-            if g_bidx.size:
-                parts.append(g_bidx[np.argsort(-tri_w[g_bidx].mean(axis=1))])
-            if w_bidx.size:
-                parts.append(w_bidx[np.argsort(tri_w[w_bidx].mean(axis=1))])
+            if g_loc.size:
+                parts.append(g_loc[np.argsort(-b_w[g_loc].mean(axis=1))])
+            if w_loc.size:
+                parts.append(w_loc[np.argsort(b_w[w_loc].mean(axis=1))])
             order = np.concatenate(parts)
             water_depth = np.full((H, W), np.inf, dtype=np.float32)
-            raster_blend(np.ascontiguousarray(tri_sxy[order]),
-                         np.ascontiguousarray(tri_w[order]),
-                         np.ascontiguousarray(self.tri_uv[order]),
-                         np.ascontiguousarray(self.tri_tex[order]),
-                         np.ascontiguousarray(trip_mip[order]),
-                         np.ascontiguousarray(sun_s_all[order]),
-                         np.ascontiguousarray(fill_s_all[order]),
-                         np.ascontiguousarray(nrm[order]),
-                         np.ascontiguousarray(tri_wp[order]),
+            raster_blend(np.ascontiguousarray(b_sxy[order]),
+                         np.ascontiguousarray(b_w[order]),
+                         np.ascontiguousarray(b_uv[order]),
+                         np.ascontiguousarray(b_tex[order]),
+                         np.ascontiguousarray(b_mip[order]),
+                         np.ascontiguousarray(b_sun[order]),
+                         np.ascontiguousarray(b_fill[order]),
+                         np.ascontiguousarray(b_nrm[order]),
+                         np.ascontiguousarray(b_wp[order]),
                          self.atlas, self.tex_y0l, self.tex_wl, self.tex_hl,
                          self.emission, self.tex_kind,
                          color, depth, water_depth, eff_amb, eff_sun_col, self.fill_col, W, H,

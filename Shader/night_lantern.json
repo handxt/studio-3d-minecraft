@@ -12,13 +12,13 @@
     "sun_disc": 0.9986
   },
   "lighting": {
-    "sun_tint": [0.48, 0.60, 0.92],
-    "sun_boost": 0.36,
-    "shadow_tint": [0.65, 0.72, 0.98],
-    "ambient_boost": 0.45,
-    "hemi_sky_boost": 0.15,
+    "sun_tint": [0.58, 0.70, 1.02],
+    "sun_boost": 0.68,
+    "shadow_tint": [0.68, 0.76, 1.02],
+    "ambient_boost": 0.78,
+    "hemi_sky_boost": 0.22,
     "emissive_boost": 2.2,
-    "emissive_tint": [1.0, 0.72, 0.36]
+    "emissive_tint": [1.0, 0.96, 0.92]
   },
   "wind": {
     "enabled": true,
@@ -45,12 +45,12 @@
   },
   "post": {
     "tone_map": "aces",
-    "exposure": 1.08,
-    "saturation": 1.10,
-    "contrast": 1.10,
+    "exposure": 1.24,
+    "saturation": 1.12,
+    "contrast": 1.08,
     "bloom_threshold": 0.72,
     "bloom_strength": 0.38,
     "bloom_radius": 8,
-    "vignette": 0.22
+    "vignette": 0.20
   }
 }

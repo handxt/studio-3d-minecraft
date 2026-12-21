@@ -18,7 +18,7 @@
     "ambient_boost": 1.04,
     "hemi_sky_boost": 0.16,
     "emissive_boost": 1.2,
-    "emissive_tint": [1.0, 0.86, 0.65]
+    "emissive_tint": [1.0, 0.96, 0.92]
   },
   "wind": {
     "enabled": true,
