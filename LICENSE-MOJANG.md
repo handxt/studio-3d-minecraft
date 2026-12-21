@@ -13,7 +13,8 @@ ada di sini buat konsumsi pemilik sendiri:
 - `Assets/Item/` — texture item per kategori
 - `Assets/Mob/Texture/` — texture entity/mob per kategori
 - `Assets/Player/Skin/` — skin default pemain (Steve, Alex, dll)
-- `Assets/Particle/` — texture particle, painting, environment, colormap
+- `Assets/Particle/` — texture particle, painting, colormap
+- `Assets/Sky/` — texture sun, moon (8 fase), clouds, end_sky, end_flash, rain, snow
 - `Assets/Font/` — glyph font vanilla (`.png` dan `.json`; kecuali `PressStart2P-Regular.ttf` / `OFL.txt` berlisensi SIL OFL 1.1)
 
 Asset-asset itu properti Mojang/Microsoft. Pemakaiannya di

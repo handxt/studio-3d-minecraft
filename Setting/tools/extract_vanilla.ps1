@@ -116,6 +116,27 @@ Write-Output "FONT:$nf"
 # --- Particle ---
 Extract-Flat "assets/minecraft/textures/particle/" "$pwd\Assets\Particle\Effects" | Out-Null
 
+# --- Sky / Sun / Moon / Environment ---
+New-Item -ItemType Directory -Force -Path "Assets\Sky\Sun", "Assets\Sky\Moon", "Assets\Sky\Environment" | Out-Null
+$nsky = 0
+foreach ($e in $z.Entries) {
+    if ($e.FullName -like "assets/minecraft/textures/environment/*.png") {
+        $rel = $e.FullName.Substring("assets/minecraft/textures/environment/".Length)
+        if ($rel -eq "celestial/sun.png") {
+            $dest = "$pwd\Assets\Sky\Sun\sun.png"
+        } elseif ($rel -like "celestial/moon/*.png") {
+            $dest = Join-Path "$pwd\Assets\Sky\Moon" ([IO.Path]::GetFileName($rel))
+        } elseif ($rel -eq "celestial/end_flash.png") {
+            $dest = "$pwd\Assets\Sky\Environment\end_flash.png"
+        } else {
+            $dest = Join-Path "$pwd\Assets\Sky\Environment" ([IO.Path]::GetFileName($rel))
+        }
+        [System.IO.Compression.ZipFileExtensions]::ExtractToFile($e, $dest, $true)
+        $nsky++
+    }
+}
+Write-Output "SKY:$nsky"
+
 $z.Dispose()
 try { python Setting\tools\sort_textures.py } catch { Write-Warning "sorter gagal (python tidak ada?)" }
 try { python Setting\tools\build_asset_index.py } catch { Write-Warning "indexer gagal" }

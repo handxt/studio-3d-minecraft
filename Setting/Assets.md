@@ -15,7 +15,11 @@ Assets/
   Mob/
     Texture/<CategoryName>/*.png   texture mob/entity (Zombie, Creeper, Skeleton, ...)
     Model/*.json                   geo JSON mob buatan studio
-  Particle/                        Effects/, Colormap/, Environment/, Painting/
+  Particle/                        Effects/, Colormap/, Painting/
+  Sky/
+    Sun/sun.png                    tekstur matahari vanilla
+    Moon/*.png                     8 fase bulan vanilla (full_moon, crescent, dll)
+    Environment/*.png              clouds, end_sky, end_flash, rain, snow
   Player/
     Skin/*.png                     18 skin default (steve.png = wide, alex.png = slim, dst)
     Model/*.json                   geo JSON player (player_steve.json, player_alex.json)
@@ -44,6 +48,6 @@ Script di atas otomatis:
 ## Lisensi
 
 - **Tidak ada asset substitusi**: semua texture/skin murni vanilla dari jar Minecraft pemilik (repo privat ini, konsumsi pemilik).
-- **Vanilla Minecraft** (`Block/`, `Item/`, `Mob/Texture/`, `Player/Skin/`, `Particle/`, `Font/*.png|*.json`): copyright Mojang/Microsoft — lihat [`LICENSE-MOJANG.md`](../LICENSE-MOJANG.md). Jangan ubah repo ini menjadi publik selama asset vanilla masih ada di dalamnya.
+- **Vanilla Minecraft** (`Block/`, `Item/`, `Mob/Texture/`, `Player/Skin/`, `Particle/`, `Sky/`, `Font/*.png|*.json`): copyright Mojang/Microsoft — lihat [`LICENSE-MOJANG.md`](../LICENSE-MOJANG.md). Jangan ubah repo ini menjadi publik selama asset vanilla masih ada di dalamnya.
 - **Press Start 2P** (`Assets/Font/PressStart2P-Regular.ttf`): SIL Open Font License 1.1 (`Assets/Font/OFL.txt`).
 - **Karya repo ini**: `Mob/Model/*.json`, `Player/Model/*.json`, `Movement/*.json`.

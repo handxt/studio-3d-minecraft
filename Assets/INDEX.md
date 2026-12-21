@@ -106,8 +106,10 @@ Jangan edit tabel ini manual — regenerasi pakai
 | Mob/Model | 0 | 6 | 0 |
 | Particle/Colormap | 3 | 0 | 0 |
 | Particle/Effects | 300 | 0 | 0 |
-| Particle/Environment | 14 | 0 | 0 |
 | Particle/Painting | 52 | 0 | 0 |
+| Sky/Environment | 5 | 0 | 0 |
+| Sky/Moon | 8 | 0 | 0 |
+| Sky/Sun | 1 | 0 | 0 |
 | Player/Skin | 18 | 0 | 0 |
 | Player/Model | 0 | 2 | 0 |
 | Font | 5 | 7 | 2 |
@@ -125,7 +127,8 @@ Font/                       font vanilla (.png + .json) + PressStart2P-Regular.t
 Item/<Category>/            texture item yang dipegang/dipakai player
 Mob/Texture/<MobName>/      texture entity/mob
 Mob/Model/*.json            geo JSON mob buatan studio
-Particle/                   Effects/, Colormap/, Environment/, Painting/
+Particle/                   Effects/, Colormap/, Painting/
+Sky/                        Sun/sun.png, Moon/*.png (8 fase), Environment/ (clouds, end_sky, rain, snow)
 Player/Skin/*.png           18 skin default (steve.png, alex.png, ...)
 Player/Model/*.json         geo JSON player (player_steve.json, player_alex.json)
 Movement/                   movements.json + player/ + humanoid/ + mobs.json

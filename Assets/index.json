@@ -473,14 +473,26 @@
       "other": 0
     },
     {
-      "path": "Particle/Environment",
-      "png": 14,
+      "path": "Particle/Painting",
+      "png": 52,
       "json": 0,
       "other": 0
     },
     {
-      "path": "Particle/Painting",
-      "png": 52,
+      "path": "Sky/Environment",
+      "png": 5,
+      "json": 0,
+      "other": 0
+    },
+    {
+      "path": "Sky/Moon",
+      "png": 8,
+      "json": 0,
+      "other": 0
+    },
+    {
+      "path": "Sky/Sun",
+      "png": 1,
       "json": 0,
       "other": 0
     },
@@ -563,7 +575,8 @@
     "mob_models": "Assets/Mob/Model/<mob>.json",
     "player_skins": "Assets/Player/Skin/*.png (steve.png = wide, alex.png = slim)",
     "player_models": "Assets/Player/Model/<player>.json",
-    "particles": "Assets/Particle/{Effects,Colormap,Environment,Painting}/",
+    "particles": "Assets/Particle/{Effects,Colormap,Painting}/",
+    "sky": "Assets/Sky/{Sun,Moon,Environment}/",
     "fonts": "Assets/Font/ (.png, .ttf, .json)",
     "movements": "Assets/Movement/{player,humanoid}/*.json",
     "docs": "Setting/README.md",

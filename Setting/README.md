@@ -24,7 +24,8 @@ aset, atau pipeline render.
   Item/               texture item (dipegang/dipakai player) per kategori
   Mob/Texture/        texture mob/entity per kategori
   Mob/Model/          geo JSON mob buatan studio
-  Particle/           Effects/, Colormap/, Environment/, Painting/
+  Particle/           Effects/, Colormap/, Painting/
+  Sky/                Sun/, Moon/ (8 fase), Environment/ (clouds, end_sky, rain, snow)
   Player/Skin/        18 skin player (steve.png, alex.png, dkk)
   Player/Model/       geo JSON player (player_steve.json, player_alex.json)
   Movement/           definisi animasi (player/, humanoid/, mobs.json)

@@ -65,6 +65,12 @@ def main():
         for child in sorted(p for p in particle.iterdir() if p.is_dir()):
             add_section(f"Particle/{child.name}", child)
 
+    # Sky: Sun, Moon, Environment
+    sky = ASSETS / "Sky"
+    if sky.is_dir():
+        for child in sorted(p for p in sky.iterdir() if p.is_dir()):
+            add_section(f"Sky/{child.name}", child)
+
     # Player: Skin + Model
     skin_dir = ASSETS / "Player" / "Skin"
     skin_files = sorted(p.name for p in skin_dir.glob("*.png")) if skin_dir.is_dir() else []
@@ -106,7 +112,8 @@ def main():
             "mob_models": "Assets/Mob/Model/<mob>.json",
             "player_skins": "Assets/Player/Skin/*.png (steve.png = wide, alex.png = slim)",
             "player_models": "Assets/Player/Model/<player>.json",
-            "particles": "Assets/Particle/{Effects,Colormap,Environment,Painting}/",
+            "particles": "Assets/Particle/{Effects,Colormap,Painting}/",
+            "sky": "Assets/Sky/{Sun,Moon,Environment}/",
             "fonts": "Assets/Font/ (.png, .ttf, .json)",
             "movements": "Assets/Movement/{player,humanoid}/*.json",
             "docs": "Setting/README.md",

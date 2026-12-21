@@ -28,7 +28,7 @@ python Render\fast_engine\fast_render.py --dump dump.npz --out Output\renders\de
 
 ```
 /Setting/               daftar pustaka (.md) + tools maintenance (tools/)
-/Assets/                library aset (Block/, Font/, Item/, Mob/, Particle/, Player/, Movement/)
+/Assets/                library aset (Block/, Font/, Item/, Mob/, Particle/, Sky/, Player/, Movement/)
 /Camera/                preset & konvensi kamera (demo_track.json)
 /Shader/                preset shader (rencana integrasi)
 /Render/                build_demo_scene.py + fast_engine/ (dump_scene, extract_dump, fast_render)
