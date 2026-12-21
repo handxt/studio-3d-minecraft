@@ -1,14 +1,13 @@
 #!/usr/bin/env python3
 """
-Generate Assets/index.json (+ tabel jumlah di Assets/INDEX.md)
-dari isi disk sebenarnya.
+Generate Assets/index.json and update the file-count table in Assets/INDEX.md
+from the actual files on disk.
 
-Tujuannya: AI/agent tidak perlu scan rekursif ribuan file di
-Assets/ buat tau isinya apa. Indeks ini cuma berisi jumlah per
-subfolder/kategori + daftar kecil (skin, movement, geo) —
-detail file dicari on-demand di subfolder yang dibutuhkan.
+Purpose: AI/agents never need to recursively scan thousands of files inside
+Assets/. This index stores only counts per subfolder/category plus small lists
+(skins, movements, geo models) — individual files are looked up on demand.
 
-Jalanin:  python Setting/tools/build_asset_index.py
+Usage: python Setting/tools/build_asset_index.py
 """
 
 import json
@@ -93,7 +92,7 @@ def main():
         "format": "studio-asset-index",
         "version": 2,
         "generated_by": "Setting/tools/build_asset_index.py",
-        "note": "Baca indeks ini dulu; drill-down cuma ke subfolder yang dibutuhkan. Jangan scan rekursif seluruh Assets/.",
+        "note": "Read this index first; drill down only into needed subfolders. Never recursively scan Assets/.",
         "sections": sections,
         "totals": {
             "png": sum(s["png"] for s in sections),
@@ -126,7 +125,7 @@ def main():
 
     md_path = ASSETS / "INDEX.md"
     md = md_path.read_text(encoding="utf-8")
-    rows = ["| Lokasi | PNG | JSON | Lainnya |", "|---|---:|---:|---:|"]
+    rows = ["| Location | PNG | JSON | Other |", "|---|---:|---:|---:|"]
     for s in sections:
         rows.append(f"| {s['path']} | {s['png']} | {s['json']} | {s['other']} |")
     rows.append(f"| **Total** | **{index['totals']['png']}** | **{index['totals']['json']}** | **{index['totals']['other']}** |")

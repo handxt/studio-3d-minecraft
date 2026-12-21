@@ -1,19 +1,16 @@
 # Camera
 
-Preset dan konvensi kamera Studio 3D.
+Camera conventions and sample tracks for **Studio 3D Minecraft**.
 
-## Konvensi
+## Conventions
 
-- Koordinat `scene.json` (three.js): x kanan, **y atas**, z ke selatan (arah
-  kamera awal). Renderer (`Render/fast_engine/`) ngonversi ke Z-up `(x, -z, y)`.
-- FOV vertikal **55°** (`fov_y = radians(55)`).
-- Kamera di `scene.json`: `camera.position` + `camera.target`
-  (statis) atau `camera_track` (list `{frame, position, target}`,
-  diinterpolasi smoothstep per frame oleh renderer).
+- `scene.json` coordinates use three.js axes (`+X` right, **`+Y` up**, `+Z` south / initial camera side). `dump_scene.py` and the renderer convert to Z-up `(x, -z, y)`.
+- Vertical FOV: **55°** (`fov_y = radians(55)`).
+- Camera configuration in `scene.json`:
+  - Static shot: `camera.position` + `camera.target`
+  - Animated path: `camera_track` (list of `{frame, position, target}`, smoothstep-interpolated per frame).
+- **Zero-Void Framing**: Ensure every camera keyframe looks onto populated terrain (**minimum 3–5 chunks / 48×48–80×80+ blocks**) with outer hills or tree lines so the empty void below the horizon is never exposed.
 
-## File
+## Files
 
-- `demo_track.json` — `camera_track` dari demo 12 detik
-  (`Render/build_demo_scene.py`), 6 keyframe: wide establishing →
-  push-in ngikutin jalan → deket pohon buat adegan mukul →
-  swing ke rumah → nutup medium shot di depan pintu.
+- `demo_track.json` — Sample `camera_track` from `Render/build_demo_scene.py` (6 keyframes: wide establishing shot -> road push-in -> close action shot -> cabin swing -> doorway medium close-up).

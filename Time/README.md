@@ -1,25 +1,25 @@
-# Time
+# Time Presets
 
-Preset konfigurasi **waktu & posisi matahari/bulan** siap pakai (`Time/*.json`).
-AI cukup pilih nama waktu lewat `"time"` di `scene.json` atau flag `--time <nama>` di
-`gpu_render.py` — bisa digabungkan bebas dengan preset mana pun di `Shader/`.
+Ready-to-use **time-of-day lighting & celestial configurations** (`Time/*.json`).
+Select a preset via `"time"` in `scene.json` or `--time <name>` in `gpu_render.py` —
+freely combinable with any preset in [`Shader/`](../Shader/).
 
-## Daftar Preset (`Time/*.json`)
+## Available Presets (`Time/*.json`)
 
-| Preset | Jam / Tick MC | Suasana |
+| Preset | Clock / MC Tick | Mood |
 |---|---|---|
-| `dawn` | 06:00 (`0`) | Subuh / fajar, matahari terbit rendah, langit pink-biru sejuk |
-| `morning` | 07:30 (`1500`) | Pagi cerah, cahaya hangat lembut, bayangan panjang |
-| `noon` | 12:00 (`6000`) | Siang terik, matahari tinggi, langit biru cerah maksimal |
-| `afternoon` | 15:30 (`9500`) | Sore cerah, cahaya diagonal hangat, bayangan dramatis |
-| `sunset` | 18:00 (`12000`) | Golden hour / matahari terbenam keemasan di ufuk barat |
-| `dusk` | 19:00 (`13000`) | Blue hour / maghrib, langit biru-ungu senja |
-| `night` | 21:00 (`15000`) | Malam dengan cahaya bulan biru sejuk |
-| `midnight` | 00:00 (`18000`) | Tengah malam, bulan tinggi, kontras gelap untuk glowstone/lantern |
+| `dawn` | 06:00 (`0`) | Sunrise / dawn, low warm sun, cool pink-blue sky |
+| `morning` | 07:30 (`1500`) | Bright morning, soft warm sunlight, long diagonal shadows |
+| `noon` | 12:00 (`6000`) | High noon, bright overhead sunlight, vivid blue sky |
+| `afternoon` | 15:30 (`9500`) | Clear golden afternoon, crisp warm diagonal light & dramatic shadows |
+| `sunset` | 18:00 (`12000`) | Golden hour sunset near the western horizon |
+| `dusk` | 19:00 (`13000`) | Blue hour twilight, deep purple-blue sky |
+| `night` | 21:00 (`15000`) | Moonlit night, cool blue moonlight |
+| `midnight` | 00:00 (`18000`) | Midnight, high moon, dark contrast highlighting glowstone & lanterns |
 
-## Cara Pakai
+## Usage
 
-1. **Di `scene.json`** (dibaca oleh `dump_scene.py`):
+1. **In `scene.json`** (read by `dump_scene.py`):
    ```json
    {
      "format": "studio-scene",
@@ -28,13 +28,13 @@ AI cukup pilih nama waktu lewat `"time"` di `scene.json` atau flag `--time <nama
      "shader": "complementary"
    }
    ```
-2. **Via CLI `gpu_render.py`** (bisa override kapan saja):
-   ```powershell
-   python Render\fast_engine\gpu_render.py --dump dump.npz --time sunset --shader complementary --out Output\renders\sunset.mp4
+2. **Via `gpu_render.py` CLI** (override anytime at render time):
+   ```bash
+   python3 gpu_render.py --dump dump.npz --time sunset --shader complementary --no-fog --resx 1920 --resy 1080 --fps 60 --msaa 4 --out sunset.mp4
    ```
 
-## Hubungan dengan `Assets/Sky/`
+## Connection to `Assets/Sky/`
 
-Setiap preset `Time/*.json` menyimpan referensi `celestial.texture` ke aset vanilla di
-[`Assets/Sky/`](../Assets/Sky/) (`Assets/Sky/Sun/sun.png` untuk siang/sore,
-`Assets/Sky/Moon/*.png` untuk malam).
+Each `Time/*.json` preset stores a `celestial.texture` reference pointing to the
+matching vanilla texture in [`Assets/Sky/`](../Assets/Sky/) (`Assets/Sky/Sun/sun.png`
+for daytime, `Assets/Sky/Moon/*.png` for nighttime phases).

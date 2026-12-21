@@ -2,7 +2,7 @@
   "format": "studio-shader",
   "version": 1,
   "name": "bsl_warm",
-  "description": "Gaya BSL Golden Hour: cahaya keemasan hangat, kabut atmosfer lembut, bloom dreamy, dedaunan bergoyang halus, air biru-toska tenang.",
+  "description": "BSL Golden Hour style: warm amber sunlight, dreamy bloom, gentle foliage wind, clear reflective turquoise water, zero fog.",
   "sky": {
     "zenith": [0.22, 0.40, 0.76],
     "horizon": [0.88, 0.74, 0.62],
@@ -46,9 +46,9 @@
     "clearcoat_tint": [1.0, 0.92, 0.80]
   },
   "atmosphere": {
-    "fog_start": 14.0,
-    "fog_end": 65.0,
-    "fog_density": 0.65
+    "fog_start": 120.0,
+    "fog_end": 220.0,
+    "fog_density": 0.0
   },
   "post": {
     "tone_map": "aces",

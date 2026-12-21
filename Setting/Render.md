@@ -1,36 +1,45 @@
-# Render (`Render/fast_engine/gpu_render.py`)
+# Render Pipeline (`Render/fast_engine/gpu_render.py`)
 
-Semua rendering menggunakan **`gpu_render.py`** (ModernGL OpenGL headless EGL,
-**4× MSAA native 1080p**, shadow map 3×3 PCF, pantulan cat mobil `car_paint`,
-air Fresnel + ombak prosedural, kabut, Gaussian bloom, ACES tone mapping, dan
-encode **`h264_nvenc`**). Teknik render CPU/Cycles lama sudah dihapus total.
+All video rendering runs through **`gpu_render.py`** (ModernGL headless EGL,
+**native 1080p 4× MSAA**, 3×3 PCF shadow map, `car_paint` clearcoat reflection,
+Fresnel water + procedural ripples, optional fog disabled by default, 9-tap
+separable Gaussian bloom, ACES filmic tone mapping, and **`h264_nvenc`** MP4
+encoding). Old CPU rendering techniques have been completely removed.
 
-## 1. Jalur `scene.json` (pure Python, tanpa Blender)
+> **Important Role Reminder:**
+> AI agents package the `.zip` deliverable for the user and **do not execute the
+> final video render locally**. The **user** runs `gpu_render.py` (or
+> `render_colab.py`) on their GPU (e.g. Google Colab T4).
 
-```powershell
-# Generate demo 12 detik (opsional)
-python Render\build_demo_scene.py   # -> Render/demo_scene.json
+## Recommended Target Flags (User GPU Execution)
 
-# Konversi scene.json -> dump.npz (otomatis cari texture di Assets/Player/Skin & Assets/Block/Texture)
-python Render\fast_engine\dump_scene.py --scene Render\demo_scene.json --out dump.npz
+```bash
+# Convert scene.json -> dump.npz (pure Python, no Blender required)
+python3 dump_scene.py --scene scene.json --out dump.npz --fps 60
 
-# Preview PNG beberapa frame (4x MSAA 1080p)
-python Render\fast_engine\gpu_render.py --dump dump.npz --time sunset --shader complementary --only 1,150,240 --preview-dir Output\frames --resx 1920 --resy 1080 --msaa 4
+# Optional single-frame preview PNG check
+python3 gpu_render.py --dump dump.npz --time afternoon --shader complementary --only 1,180,360 --preview-dir prev --resx 1920 --resy 1080 --msaa 4 --no-fog
 
-# Render full ke MP4 (h264_nvenc di Colab T4)
+# Full 1080p 60fps MP4 render (executed by user on GPU T4 via h264_nvenc)
 # --time:   dawn | morning | noon | afternoon | sunset | dusk | night | midnight
 # --shader: complementary | vanilla_plus | bsl_warm | night_lantern | none
-python Render\fast_engine\gpu_render.py --dump dump.npz --time afternoon --shader complementary --out Output\renders\demo.mp4 --resx 1920 --resy 1080 --fps 60 --msaa 4
+python3 gpu_render.py --dump dump.npz --time afternoon --shader complementary --resx 1920 --resy 1080 --fps 60 --msaa 4 --no-fog --codec auto --preset medium --crf 16 --out Output/renders/video.mp4
 ```
 
-## 2. Jalur `scene.py` (script Python Blender)
+## Optional Blender Script Path (`scene.py`)
 
-Blender hanya dipakai **sekali** untuk dump geometry + transform (`extract_dump.py`, tanpa render), lalu `gpu_render.py` merender semua frame. Panduan lengkap Colab + format `dump.npz` ada di [`Render/fast_engine/README_COLAB.md`](../Render/fast_engine/README_COLAB.md).
+If a scene originates from a Blender Python script (`scene.py`), Blender is used
+**only once** to export geometry and per-frame transforms into `dump.npz` via
+`Render/fast_engine/extract_dump.py` (without Blender rendering), and then the
+user renders `dump.npz` with `gpu_render.py`. See
+[`Render/fast_engine/README_COLAB.md`](../Render/fast_engine/README_COLAB.md)
+for the full `dump.npz` schema and Colab instructions.
 
-## Gotcha Render (jangan diulang)
+## Critical Render Gotchas
 
-- **Argumen Blender setelah `--` tidak terbaca argparse**: `extract_dump.py` mem-parsing `sys.argv` setelah `--` secara manual.
-- **FOV kamera**: wajib `angle_y = radians(55)` (vertical FOV).
-- **Texture daun/grass vanilla itu grayscale**: wajib tint multiply di linear space (daun `(0.16, 0.8, 0.05)`, grass `(0.25, 0.5, 0.12)`) + alpha cutout (`tex_alpha_mode = 1`).
-- **Tint socket MixRGB di Blender**: ambil socket yang **tidak ter-link** (`Color2` legacy / `B` di node Mix baru), jangan pakai index tetap.
-- **UV skin**: di format `64x64`, top arm kanan = `[44, 16, 4, 4]`, top arm kiri = `[36, 48, 4, 4]`, top torso = `[20, 16, 8, 4]` (region `[40,16]` & `[32,48]` itu transparan/hitam).
+- **Zero fog by default**: All `Shader/*.json` presets use `fog_density: 0.0`, and `--no-fog` explicitly forces fog off regardless of preset overrides.
+- **Vertical camera FOV**: Always `angle_y = radians(55)`.
+- **Vanilla foliage/grass textures are grayscale**: They must receive linear-space tint multiplication (leaves `(0.16, 0.8, 0.05)`, grass `(0.25, 0.5, 0.12)`) and alpha cutout (`tex_alpha_mode = 1`).
+- **Blender arguments after `--`**: `extract_dump.py` parses `sys.argv` manually after `--` because Blender consumes earlier flags.
+- **MixRGB tint sockets in Blender**: Always read the unlinked color socket (`Color2` legacy / `B` in modern Mix nodes), never a fixed socket index.
+- **64×64 skin UV mapping**: Right arm top = `[44, 16, 4, 4]`, left arm top = `[36, 48, 4, 4]`, torso top = `[20, 16, 8, 4]` (`[40, 16]` and `[32, 48]` are empty/transparent).

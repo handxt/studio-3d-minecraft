@@ -1,22 +1,22 @@
 # Output
 
-Semua hasil generate/render taruh di sini. Folder ini **gitignored
-isinya** (file MP4/PNG/JSON hasil kerja nggak ke-push) — yang
-ke-track cuma README ini.
+All deliverable `.zip` bundles, scene exports, and user-rendered videos/frames
+belong here. **All generated files inside `Output/` are gitignored** (`.mp4`,
+`.png`, `.zip`, `Output/exports/*.json`) — only this `README.md` is tracked.
 
-## Struktur
+## Directory Layout
 
-```
+```text
 Output/
-  exports/    scene.json sumber scene yang di-author
-  renders/    MP4 hasil render yang sudah selesai
-  frames/     PNG frame individual (preview / per frame)
+  <project>_colab_bundle.zip   Self-contained zip deliverable built by AI for user GPU render
+  exports/                     Authored scene.json source files
+  renders/                     Final 1080p60 MP4 videos rendered by the user
+  frames/                      Individual preview PNG frames
 ```
 
-## Konvensi nama
+## Naming Conventions
 
-- Scene source: `scene.json` (atau `scene-<proyek>.json`)
-- Render demo: `demo.mp4` buat demo bawaan, selain itu
-  `render-<proyek>.mp4`
-- Jangan naruh file besar sementara lain di sini — pindahin hasil
-  yang udah final ke sini.
+- Deliverable bundle: `<project>_colab_bundle.zip`
+- Scene source: `scene.json` or `scene-<project>.json`
+- Final render: `<project>.mp4`
+- Keep temporary intermediate artifacts cleaned up after verifying the final `.zip` deliverable.

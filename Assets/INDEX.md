@@ -1,32 +1,32 @@
-# Assets — Indeks (mulai dari sini)
+# Assets — Index (Start Here)
 
-> **Buat AI/agent: baca file ini + `index.json` dulu. Jangan scan
-> rekursif seluruh `Assets/`** — isinya ribuan file texture/model.
-> Cari cuma subfolder/kategori yang dibutuhkan tugas saat ini
-> (misal texture oak → `Block/Texture/Oak/`), baru baca isinya.
+> **For AI / Agents: read this file + `index.json` first. Never recursively
+> scan `Assets/`** — it contains thousands of textures and models.
+> Drill down only into the specific subfolder needed for your task
+> (e.g., oak textures -> `Block/Texture/Oak/`).
 
-## Cara pakai indeks ini
+## How to Use This Index
 
-1. **Tau ada apa aja** → tabel jumlah di bawah / `index.json`
-   (bukan list file satu-satu).
-2. **Cari texture spesifik**:
-   - Block (terraform/bangunan) → `Block/Texture/<Category>/`
-   - Item (yang dipegang/dipakai player) → `Item/<Category>/`
-   - Mob → `Mob/Texture/<MobName>/` (roster: `Movement/mobs.json`)
-   - Player → `Player/Skin/*.png`
-3. **Model**: `Block/Model/`, `Mob/Model/`, `Player/Model/`.
-4. **Gerakan** → `Movement/player/*.json`, `Movement/humanoid/*.json`.
+1. **See what exists** -> check the summary count table below or `index.json`
+   (do not list every file recursively).
+2. **Locate specific textures**:
+   - Blocks (terrain / buildings) -> `Block/Texture/<Category>/`
+   - Items (held / equipped by players) -> `Item/<Category>/`
+   - Mobs -> `Mob/Texture/<MobName>/` (roster: `Movement/mobs.json`)
+   - Players -> `Player/Skin/*.png`
+3. **Models**: `Block/Model/`, `Mob/Model/`, `Player/Model/`.
+4. **Animations** -> `Movement/player/*.json`, `Movement/humanoid/*.json`.
 
-Detail lengkap + lisensi ada di [`Setting/Assets.md`](../Setting/Assets.md) dan [`LICENSE-MOJANG.md`](../LICENSE-MOJANG.md).
+Full details & licensing: [`Setting/Assets.md`](../Setting/Assets.md) and [`LICENSE-MOJANG.md`](../LICENSE-MOJANG.md).
 
-## Jumlah file per lokasi (generate otomatis)
+## File Counts per Location (Auto-Generated)
 
-Jangan edit tabel ini manual — regenerasi pakai
+Do not edit this table manually — regenerate with
 `python Setting/tools/build_asset_index.py`.
 
 <!-- GENERATED:COUNTS_START -->
 
-| Lokasi | PNG | JSON | Lainnya |
+| Location | PNG | JSON | Other |
 |---|---:|---:|---:|
 | Block/Texture/Acacia | 13 | 0 | 0 |
 | Block/Texture/Amethyst | 7 | 0 | 0 |
@@ -118,23 +118,23 @@ Jangan edit tabel ini manual — regenerasi pakai
 
 <!-- GENERATED:COUNTS_END -->
 
-## Peta folder (statis)
+## Folder Map (Static)
 
-```
-Block/Texture/<Category>/   texture block vanilla (Oak/, Stone/, Earth/, ...)
-Block/Model/*.json          geo JSON block (+ blockstates/)
-Font/                       font vanilla (.png + .json) + PressStart2P-Regular.ttf
-Item/<Category>/            texture item yang dipegang/dipakai player
-Mob/Texture/<MobName>/      texture entity/mob
-Mob/Model/*.json            geo JSON mob buatan studio
+```text
+Block/Texture/<Category>/   Vanilla 3D block textures (Oak/, Stone/, Earth/, ...)
+Block/Model/*.json          Block model JSONs (+ blockstates/)
+Font/                       Vanilla bitmap fonts (.png + .json) + PressStart2P-Regular.ttf
+Item/<Category>/            2D item textures held/equipped by players
+Mob/Texture/<MobName>/      Entity/mob textures
+Mob/Model/*.json            Studio-authored mob geometry JSONs
 Particle/                   Effects/, Colormap/, Painting/
-Sky/                        Sun/sun.png, Moon/*.png (8 fase), Environment/ (clouds, end_sky, rain, snow)
-Player/Skin/*.png           18 skin default (steve.png, alex.png, ...)
-Player/Model/*.json         geo JSON player (player_steve.json, player_alex.json)
+Sky/                        Sun/sun.png, Moon/*.png (8 phases), Environment/ (clouds, end_sky, rain, snow)
+Player/Skin/*.png           18 default player skins (steve.png, alex.png, ...)
+Player/Model/*.json         Studio-authored player geometry JSONs (player_steve.json, player_alex.json)
 Movement/                   movements.json + player/ + humanoid/ + mobs.json
 ```
 
-## Regenerasi
+## Regeneration
 
 ```powershell
 powershell -ExecutionPolicy Bypass -File Setting\tools\extract_vanilla.ps1

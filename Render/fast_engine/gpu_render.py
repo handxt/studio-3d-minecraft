@@ -1,16 +1,16 @@
 #!/usr/bin/env python3
 """gpu_render.py — Headless GPU rasterizer (ModernGL + 4x MSAA + h264_nvenc)
-untuk Studio 3D Minecraft.
+for Studio 3D Minecraft.
 
-Membaca format dump `.npz` (hasil dari `dump_scene.py` atau `extract_dump.py`),
-lalu merender seluruh pipeline di GPU (shadow map 3x3 PCF, waving foliage/water,
-car paint clearcoat reflection, Fresnel sky/water reflection + ripples, atmospheric
-fog, Gaussian bloom, ACES tone mapping, 4x MSAA native 1080p) dan meng-encode
-langsung ke MP4 lewat ffmpeg `h264_nvenc` (auto-fallback `libx264` jika NVENC tidak ada).
+Reads a `.npz` scene dump (produced by `dump_scene.py` or `extract_dump.py`)
+and renders on GPU (3x3 PCF shadow map, waving foliage/water, car paint
+clearcoat reflection, Fresnel sky/water reflection + ripples, optional distance
+fog, Gaussian bloom, ACES tone mapping, native 1080p 4x MSAA) directly into MP4
+via ffmpeg `h264_nvenc` (auto-fallback to `libx264` if NVENC is unavailable).
 
-Contoh pakai (Google Colab T4):
+Usage (executed by the USER on GPU, e.g. Google Colab T4):
   !pip install -q moderngl numpy pillow
-  !python3 gpu_render.py --dump dump.npz --shader complementary --out video.mp4
+  !python3 gpu_render.py --dump dump.npz --shader complementary --time afternoon --resx 1920 --resy 1080 --fps 60 --msaa 4 --no-fog --out video.mp4
 """
 
 import argparse
@@ -553,11 +553,12 @@ class GPUEngine:
     def __init__(self, dump_path: str, resx: int, resy: int,
                  use_shadow: bool = True, shadow_size: int = 2048,
                  msaa: int = 4, shader_spec: str | None = None,
-                 time_spec: str | None = None):
+                 time_spec: str | None = None, no_fog: bool = False):
         self.resx, self.resy = int(resx), int(resy)
         self.use_shadow = bool(use_shadow)
         self.shadow_size = int(shadow_size)
         self.msaa = int(msaa)
+        self.no_fog = bool(no_fog)
         self.prof: dict[str, float] = {}
 
         d = np.load(dump_path)
@@ -686,10 +687,10 @@ class GPUEngine:
             self.car_spec_pow = float(sh_car.get("specular_power", 72.0))
             self.car_clearcoat_tint = np.asarray(sh_car.get("clearcoat_tint", [1.0, 0.98, 0.94]), dtype=np.float32)
 
-            self.fog_start = float(sh_atm.get("fog_start", 18.0))
-            self.fog_end = float(sh_atm.get("fog_end", 75.0))
+            self.fog_start = float(sh_atm.get("fog_start", 120.0))
+            self.fog_end = float(sh_atm.get("fog_end", 220.0))
             self.fog_span = max(self.fog_end - self.fog_start, 1e-3)
-            self.fog_density = float(sh_atm.get("fog_density", 0.5))
+            self.fog_density = 0.0 if self.no_fog else float(sh_atm.get("fog_density", 0.0))
 
             self.use_aces = sh_pst.get("tone_map", "aces") == "aces"
             self.exposure = float(sh_pst.get("exposure", 1.0))
@@ -1237,9 +1238,9 @@ def main():
     ap.add_argument("--dump", required=True)
     ap.add_argument("--out", default="video_only.mp4")
     ap.add_argument("--shader", default=None,
-                    help="Preset shader di Shader/ (complementary, bsl_warm, vanilla_plus, night_lantern, atau none)")
+                    help="Shader preset in Shader/ (complementary, bsl_warm, vanilla_plus, night_lantern, or none)")
     ap.add_argument("--time", default=None,
-                    help="Preset waktu di Time/ (dawn, morning, noon, afternoon, sunset, dusk, night, midnight)")
+                    help="Time preset in Time/ (dawn, morning, noon, afternoon, sunset, dusk, night, midnight)")
     ap.add_argument("--preview-dir")
     ap.add_argument("--only", help="comma frame list -> PNG previews (implies preview)")
     ap.add_argument("--start", type=int, default=1)
@@ -1249,6 +1250,7 @@ def main():
     ap.add_argument("--fps", type=int, default=0)
     ap.add_argument("--msaa", type=int, default=4, help="MSAA sample count (default 4)")
     ap.add_argument("--no-shadow", action="store_true")
+    ap.add_argument("--no-fog", action="store_true", help="Disable distance fog completely")
     ap.add_argument("--shadow-size", type=int, default=2048)
     ap.add_argument("--codec", default="auto", choices=("auto", "h264_nvenc", "libx264"))
     ap.add_argument("--crf", type=int, default=16, help="CQ/CRF quality (default 16)")
@@ -1260,6 +1262,7 @@ def main():
         args.dump, args.resx, args.resy,
         use_shadow=not args.no_shadow, shadow_size=args.shadow_size,
         msaa=args.msaa, shader_spec=args.shader, time_spec=args.time,
+        no_fog=args.no_fog,
     )
     fps = args.fps or eng.fps
     fmin = eng.frame_start

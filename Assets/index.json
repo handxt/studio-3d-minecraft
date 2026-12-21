@@ -2,7 +2,7 @@
   "format": "studio-asset-index",
   "version": 2,
   "generated_by": "Setting/tools/build_asset_index.py",
-  "note": "Baca indeks ini dulu; drill-down cuma ke subfolder yang dibutuhkan. Jangan scan rekursif seluruh Assets/.",
+  "note": "Read this index first; drill down only into needed subfolders. Never recursively scan Assets/.",
   "sections": [
     {
       "path": "Block/Texture/Acacia",

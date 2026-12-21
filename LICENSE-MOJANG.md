@@ -1,47 +1,43 @@
-# Lisensi aset Mojang (vanilla Minecraft)
+# Mojang Asset License Notice (Vanilla Minecraft)
 
-Repo ini **tidak** mendistribusikan asset Minecraft. Penjelasan
-status tiap bagian supaya jelas bedanya:
+This repository **does not** publicly distribute Minecraft assets. Status of each
+directory in this private workspace:
 
-## Yang copyright Mojang/Microsoft (di repo privat ini, konsumsi pemilik saja)
+## Mojang / Microsoft Copyright (Private Owner Use Only)
 
-Berikut ini hasil extract dari jar Minecraft Java Edition
-milik pemilik proyek. Repo ini **privat** dan isinya memang
-ada di sini buat konsumsi pemilik sendiri:
+The following folders contain assets extracted directly from the repository
+owner's licensed copy of Minecraft Java Edition for personal/local use:
 
-- `Assets/Block/` — texture block (`Texture/`) dan models/blockstates (`Model/`)
-- `Assets/Item/` — texture item per kategori
-- `Assets/Mob/Texture/` — texture entity/mob per kategori
-- `Assets/Player/Skin/` — skin default pemain (Steve, Alex, dll)
-- `Assets/Particle/` — texture particle, painting, colormap
-- `Assets/Sky/` — texture sun, moon (8 fase), clouds, end_sky, end_flash, rain, snow
-- `Assets/Font/` — glyph font vanilla (`.png` dan `.json`; kecuali `PressStart2P-Regular.ttf` / `OFL.txt` berlisensi SIL OFL 1.1)
+- `Assets/Block/` — block textures (`Texture/`) and block models/blockstates (`Model/`)
+- `Assets/Item/` — 2D item textures sorted by category
+- `Assets/Mob/Texture/` — mob/entity textures sorted by category
+- `Assets/Player/Skin/` — default player skins (Steve, Alex, etc.)
+- `Assets/Particle/` — particle textures, paintings, colormaps
+- `Assets/Sky/` — sun, moon (8 phases), clouds, end_sky, end_flash, rain, snow
+- `Assets/Font/` — vanilla font glyphs (`.png` and `.json`; `PressStart2P-Regular.ttf` / `OFL.txt` is SIL Open Font License 1.1)
 
-Asset-asset itu properti Mojang/Microsoft. Pemakaiannya di
-proyek ini terbatas buat pemakaian lokal/pribadi dari salinan
-game yang dimiliki pemilik. Regenerasi selalu dari jar sendiri:
+These assets remain the property of Mojang/Microsoft. Use is restricted to
+personal/local work derived from the owner's own Minecraft copy. Regenerate
+anytime from your local jar:
 
 ```powershell
 powershell -ExecutionPolicy Bypass -File Setting\tools\extract_vanilla.ps1
 ```
 
-Mendistribusikan ulang texture/model vanilla (termasuk di repo
-publik atau sebagai asset produk) bukan hak yang diberikan
-lisensi ini — lihat Minecraft EULA dan Commercial Usage
-Guidelines dari Mojang/Microsoft buat batas pastinya
-(minecraft.net). Video gameplay yang dibuat dari asset ini
-mengikuti aturan yang sama seperti video Minecraft pada umumnya.
+Redistributing vanilla textures or models (including making this repository
+public or selling raw assets) is not permitted — refer to Mojang's Minecraft EULA
+and Commercial Usage Guidelines (`minecraft.net`). Videos produced with these
+assets follow standard Minecraft video content guidelines.
 
-## Repo ini privat — jangan dipublikasikan dengan isinya
+## Keep This Repository Private
 
-Repo `studio-3d-minecraft` ini **privat** dan texture/model
-vanilla di dalamnya memang sengaja ada buat konsumsi pemilik
-sendiri, bukan distribusi publik. **Jangan ubah repo ini
-jadi publik** selama file vanilla masih di dalamnya.
+`studio-3d-minecraft` is **private** solely so the AI skill can reference
+genuine vanilla textures for the owner's projects. **Never make this repository
+public** while vanilla assets remain committed.
 
-## Yang bukan Mojang (repo ini)
+## Original Repository Files (Non-Mojang)
 
-Kode aplikasi (`Render/`), dokumentasi (`Setting/`), preset (`Shader/`, `Time/`, `Camera/`), definisi gerakan
-(`Assets/Movement/`, kecuali data roster yang diturunkan), model buatan
-sendiri (`Assets/Mob/Model/`, `Assets/Player/Model/`), dan scene demo
-(`Render/demo_scene.json`) adalah karya proyek ini.
+Engine and generator scripts (`Render/`), documentation & prompts (`Setting/`),
+presets (`Shader/`, `Time/`, `Camera/`), animation definitions (`Assets/Movement/`),
+studio-authored models (`Assets/Mob/Model/`, `Assets/Player/Model/`), and demo
+scenes (`Render/demo_scene.json`) belong to this project.

@@ -1,64 +1,75 @@
-# Setting — Daftar Pustaka Studio 3D Minecraft
+# Setting — Central Documentation Hub
 
-Pusat dokumentasi dan aturan kerja proyek **Studio 3D Minecraft** untuk
-AI dan developer. Mulai baca dari folder ini sebelum mengubah scene,
-aset, atau pipeline render.
+Central manual and operational rules for AI agents and developers working in
+**Studio 3D Minecraft**. Read this folder before authoring scenes, modifying
+assets, or building render bundles.
 
-## Daftar dokumen (`Setting/`)
+## Documentation Index (`Setting/`)
 
-| File | Isi |
+| Document | Purpose |
 |---|---|
-| [`Setting/README.md`](README.md) | Peta repo, aturan baca hemat konteks, alur kerja & SOP AI |
-| [`Setting/Assets.md`](Assets.md) | Struktur `Assets/`, beda `Item` vs `Block`, regenerasi & lisensi |
-| [`Setting/Scene.md`](Scene.md) | Format `scene.json` v1/v2, konvensi kamera, gerakan, shader, time |
-| [`Setting/Render.md`](Render.md) | Pipeline GPU `Render/fast_engine/gpu_render.py` & gotcha |
+| [`Setting/SYSTEM_PROMPT.md`](SYSTEM_PROMPT.md) | **Mandatory AI prompt & quality rules** (bundle-only rule, 1080p60, 3–5 chunk terrain, no void, no fog) |
+| [`Setting/README.md`](README.md) | Repository map, low-context reading protocol, end-to-end deliverable workflow |
+| [`Setting/Assets.md`](Assets.md) | `Assets/` layout, `Block` vs `Item` distinction, regeneration tools, Mojang license |
+| [`Setting/Scene.md`](Scene.md) | `scene.json` v1/v2 schema, camera conventions, animations, `Time/`, `Shader/` |
+| [`Setting/Render.md`](Render.md) | GPU engine (`Render/fast_engine/gpu_render.py`), CLI flags, and critical gotchas |
 
-## Peta repo
+## Repository Map
 
-```
-/Setting/             pusat dokumentasi (.md) + tools maintenance (tools/)
-/Assets/              library aset vanilla + model/skin/gerakan (indeks di Assets/INDEX.md)
-  Block/Texture/      texture block (terraform/bangunan) per kategori
-  Block/Model/        model & blockstates JSON
-  Font/               .png glyph, .ttf, .json definisi font
-  Item/               texture item (dipegang/dipakai player) per kategori
-  Mob/Texture/        texture mob/entity per kategori
-  Mob/Model/          geo JSON mob buatan studio
+```text
+/Setting/             Central markdown docs + SYSTEM_PROMPT.md + maintenance tools (tools/)
+/Assets/              Vanilla library + studio models/skins/animations (indexed in Assets/INDEX.md)
+  Block/Texture/      3D block textures for terrain & architecture, sorted by category
+  Block/Model/        Block models & blockstates JSON
+  Font/               Bitmap glyphs (.png), PressStart2P (.ttf), font JSON definitions
+  Item/               2D item sprites held/equipped by players, sorted by category
+  Mob/Texture/        Mob/entity textures sorted by mob category
+  Mob/Model/          Custom studio mob geometry JSONs
   Particle/           Effects/, Colormap/, Painting/
-  Sky/                Sun/, Moon/ (8 fase), Environment/ (clouds, end_sky, rain, snow)
-  Player/Skin/        18 skin player (steve.png, alex.png, dkk)
-  Player/Model/       geo JSON player (player_steve.json, player_alex.json)
-  Movement/           definisi animasi (player/, humanoid/, mobs.json)
-/Camera/              preset & konvensi kamera (demo_track.json)
-/Shader/              preset shader Java-style (complementary, vanilla_plus, bsl_warm, night_lantern)
-/Time/                preset waktu siang/sore/senja/malam (dawn, morning, noon, afternoon, sunset, dusk, night, midnight)
-/Render/              build_demo_scene.py + fast_engine/ (dump_scene, extract_dump, gpu_render)
-/Output/              hasil render MP4, frame PNG, scene export (gitignored)
+  Sky/                Sun/, Moon/ (8 phases), Environment/ (clouds, end_sky, rain, snow)
+  Player/Skin/        18 default player skins (steve.png, alex.png, etc.)
+  Player/Model/       Player geometry JSONs (player_steve.json, player_alex.json)
+  Movement/           Animation definitions (player/, humanoid/, mobs.json)
+/Camera/              Camera track conventions & demo track (demo_track.json)
+/Shader/              Java-style GLSL shader presets (complementary, bsl_warm, vanilla_plus, night_lantern)
+/Time/                Time-of-day presets (dawn, morning, noon, afternoon, sunset, dusk, night, midnight)
+/Render/              build_demo_scene.py + fast_engine/ (dump_scene, extract_dump, gpu_render, shader_loader)
+/Output/              Deliverable .zip bundles, scene exports, and rendered frames/videos (gitignored)
 ```
 
-## Baca repo hemat konteks (WAJIB)
+## Low-Context Reading Protocol (MANDATORY)
 
-`Assets/` berisi ribuan file. **Jangan scan/list rekursif seluruh
-repo atau `Assets/`** — itu memboroskan token. Urutan bacanya:
+`Assets/` contains thousands of files. **Never recursively list or scan the
+entire repository or `Assets/`** — follow this exact lookup order:
 
-1. Baca [`Assets/INDEX.md`](../Assets/INDEX.md) + `Assets/index.json`
-   untuk melihat jumlah per kategori/subfolder.
-2. Drill-down **hanya** ke subfolder yang dibutuhkan tugas saat ini
-   (misal texture oak → `Assets/Block/Texture/Oak/`).
-3. Roster mob: `Assets/Movement/mobs.json`.
-   Gerakan: `Assets/Movement/player/*.json`.
-   Model player/mob: `Assets/Player/Model/*.json`, `Assets/Mob/Model/*.json`.
+1. Read [`Assets/INDEX.md`](../Assets/INDEX.md) or `Assets/index.json` for
+   folder names and file counts.
+2. Drill down **only** into the exact category subfolder needed for your task
+   (for example, oak textures -> `Assets/Block/Texture/Oak/`).
+3. Check rosters/configs directly:
+   - Mob roster: `Assets/Movement/mobs.json`
+   - Player animations: `Assets/Movement/player/*.json`
+   - Geometry models: `Assets/Player/Model/*.json`, `Assets/Mob/Model/*.json`
 
-## SOP bikin video baru (alur AI)
+## Standard AI Deliverable Workflow
 
-1. **Author scene**: tulis `scene.json` v2 sesuai [`Setting/Scene.md`](Scene.md)
-   (atau pakai demo: `python Render/build_demo_scene.py` → `Render/demo_scene.json`).
-   Simpan scene sumber proyek di `Output/exports/`.
-2. **Dump ke `dump.npz`**:
-   - Dari `scene.json`: `python Render/fast_engine/dump_scene.py --scene <scene.json> --out dump.npz`
-   - Dari `scene.py` (Blender script): `blender -b --python Render/fast_engine/extract_dump.py -- --scene scene.py --out dump.npz`
-3. **Preview visual dulu** (wajib cek PNG sebelum render full):
-   `python Render/fast_engine/gpu_render.py --dump dump.npz --time afternoon --shader complementary --only 1,150,240 --preview-dir Output/frames --resx 1920 --resy 1080 --msaa 4`
-4. **Render full ke MP4 (GPU T4, 4× MSAA + `h264_nvenc`)**:
-   `python Render/fast_engine/gpu_render.py --dump dump.npz --time afternoon --shader complementary --out Output/renders/<nama>.mp4 --resx 1920 --resy 1080 --fps 60 --msaa 4`
-5. **Simpan hasil**: MP4 final di `Output/renders/`, frame PNG di `Output/frames/`.
+1. **Read constraints**: Review [`Setting/SYSTEM_PROMPT.md`](SYSTEM_PROMPT.md)
+   and [`Setting/Scene.md`](Scene.md).
+2. **Design & author the scene**:
+   - Build rich terrain spanning **at least 3–5 chunks (`48×48` to `80×80+` blocks)**
+     with layered height/scenery so the empty void is never visible.
+   - Author `scene.json` (saved to `Output/exports/`) or a dedicated scene dump
+     builder script (`dump_<project>.py`), targeting **1920×1080 @ 60 FPS**.
+3. **Select presets**:
+   - Choose a [`Shader/`](../Shader/) preset (all ship with zero distance fog)
+     and a [`Time/`](../Time/) preset.
+4. **Verify locally WITHOUT full video rendering**:
+   - Syntax check Python scripts (`python -m py_compile ...`).
+   - Validate JSON files and texture paths.
+   - Optionally run a tiny multi-frame dump smoke test to verify `.npz` schema
+     integrity — **DO NOT run full GPU video renders yourself**.
+5. **Package & deliver `.zip` to user**:
+   - Create `Output/<project>_colab_bundle.zip` with `render_colab.py` configured
+     for `--resx 1920 --resy 1080 --fps 60 --msaa 4 --no-fog`.
+   - Give the user the `.zip` path and exact Google Colab commands so **the user**
+     runs the GPU render.

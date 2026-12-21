@@ -1,43 +1,54 @@
 # Studio 3D Minecraft
 
-Studio buat bikin **video animasi gaya Minecraft**: atur scene
-(karakter, gerakan, kamera) lewat `scene.json` (atau script Blender
-`scene.py`), lalu render di GPU pakai `Render/fast_engine/gpu_render.py`
-(ModernGL headless, 4× MSAA 1080p60, `h264_nvenc`) sampai jadi MP4.
+An AI-assisted **Minecraft 3D cinematic & animation studio** skill repository.
+Use this repository to author rich Minecraft scenes (`scene.json` or custom Python
+scene dump builders), package everything into a **ready-to-render `.zip` bundle**,
+and hand the bundle + Google Colab commands to the **user** so the user renders
+the final 1080p60 MP4 on their GPU (`Render/fast_engine/gpu_render.py` via
+ModernGL headless EGL + 4× MSAA + `h264_nvenc`).
 
-> **Untuk AI / Agent: mulai baca dari [`Setting/README.md`](Setting/README.md)**
-> (daftar pustaka pusat) dan [`Assets/INDEX.md`](Assets/INDEX.md) sebelum
-> menyentuh kode atau folder `Assets/`.
+> **CRITICAL FOR AI / AGENTS:**
+> 1. **You ONLY create the scene files and deliverable `.zip` bundle for the user.**
+>    **NEVER render the final video yourself** unless the user explicitly overrides
+>    this rule. The **user** runs the GPU render on Google Colab (or their own GPU).
+> 2. **Start by reading [`Setting/SYSTEM_PROMPT.md`](Setting/SYSTEM_PROMPT.md)**
+>    and [`Setting/README.md`](Setting/README.md), plus [`Assets/INDEX.md`](Assets/INDEX.md),
+>    before touching any code or `Assets/` subfolder.
 
-## Quick start
+## Non-Negotiable Quality Standards
 
-```powershell
-# 1. Generate demo scene 12 detik (opsional)
-python Render\build_demo_scene.py
+- **Output format**: **1920×1080 (16:9)**, **60 FPS**, **4× MSAA**, clean image (no watermarks or subtitles unless requested).
+- **Rich, non-trivial world**: Build detailed multi-layer terrain and environment spanning **at least 3–5 chunks (`48×48` to `80×80+` blocks)** with hills, roads/paths, vegetation, water, or architecture so the **empty void is never visible** from any camera angle.
+- **No fog**: Keep distance fog **disabled** (`"fog_density": 0.0` in presets and `--no-fog` on `gpu_render.py`) so distant chunks remain crisp and clear.
+- **Use built-in presets**: Choose lighting/atmosphere from [`Shader/`](Shader/) and sun/moon setup from [`Time/`](Time/).
 
-# 2. Dump scene.json -> dump.npz (tanpa Blender)
-python Render\fast_engine\dump_scene.py --scene Render\demo_scene.json --out dump.npz
+## Quick Start (Deliverable Workflow)
 
-# 3. Preview frame PNG (GPU 4x MSAA 1080p)
-python Render\fast_engine\gpu_render.py --dump dump.npz --time afternoon --shader complementary --only 1,150,240 --preview-dir Output\frames --resx 1920 --resy 1080 --msaa 4
+1. **Read instructions & asset index**: [`Setting/SYSTEM_PROMPT.md`](Setting/SYSTEM_PROMPT.md), [`Setting/README.md`](Setting/README.md), [`Assets/INDEX.md`](Assets/INDEX.md).
+2. **Build the scene & dump script** (optional local verification of `.json` / small `.npz` geometry dump using `Render/fast_engine/dump_scene.py`).
+3. **Package the `.zip` bundle in `Output/`** containing everything needed on Colab (`dump_*.py` or `dump.npz`, `render_colab.py`, `gpu_render.py`, `shader_loader.py`, `Shader/`, `Time/`, and only the required textures/models).
+4. **Deliver the `.zip` path + copy-paste Colab commands** to the user:
 
-# 4. Render full MP4 (h264_nvenc di GPU T4)
-python Render\fast_engine\gpu_render.py --dump dump.npz --time afternoon --shader complementary --out Output\renders\demo.mp4 --resx 1920 --resy 1080 --fps 60 --msaa 4
+```bash
+!unzip -q <bundle>.zip -d studio_render
+%cd studio_render
+!pip install -q moderngl numpy pillow
+!python3 render_colab.py
 ```
 
-## Struktur
+## Repository Structure
 
+```text
+/Setting/   Central documentation, AI system prompt (SYSTEM_PROMPT.md), and asset tools
+/Assets/    Vanilla Minecraft assets + studio models/skins/animations (indexed in Assets/INDEX.md)
+/Camera/    Camera conventions and sample keyframe tracks
+/Shader/    Java-style GLSL shader presets (complementary, bsl_warm, vanilla_plus, night_lantern)
+/Time/      Time-of-day lighting presets (dawn, morning, noon, afternoon, sunset, dusk, night, midnight)
+/Render/    Scene generator + fast_engine/ (dump_scene.py, extract_dump.py, gpu_render.py, shader_loader.py)
+/Output/    Deliverable .zip bundles, exports, and user-rendered outputs (gitignored)
 ```
-/Setting/               daftar pustaka (.md) + tools maintenance (tools/)
-/Assets/                library aset (Block/, Font/, Item/, Mob/, Particle/, Sky/, Player/, Movement/)
-/Camera/                preset & konvensi kamera (demo_track.json)
-/Shader/                preset shader Java-style (complementary, bsl_warm, vanilla_plus, night_lantern)
-/Time/                  preset waktu siang/sore/senja/malam (dawn, morning, noon, afternoon, sunset, dusk, night, midnight)
-/Render/                build_demo_scene.py + fast_engine/ (dump_scene, extract_dump, gpu_render)
-/Output/                hasil render MP4, frame PNG, dan export scene.json (gitignored)
-```
 
-## Lisensi aset (penting)
+## Asset License Notice
 
-- **Semua texture/skin murni vanilla dari jar Minecraft pemilik** (repo privat ini, konsumsi pemilik) — lihat [`LICENSE-MOJANG.md`](LICENSE-MOJANG.md).
-- Regenerasi lokal dari jar Minecraft: `powershell -ExecutionPolicy Bypass -File Setting\tools\extract_vanilla.ps1`.
+- All vanilla textures, models, fonts, particles, and sky assets come from the repository owner's copy of Minecraft (private repository, personal owner use only) — see [`LICENSE-MOJANG.md`](LICENSE-MOJANG.md).
+- Regenerate vanilla assets locally from your Minecraft jar via `powershell -ExecutionPolicy Bypass -File Setting\tools\extract_vanilla.ps1`.

@@ -1,53 +1,53 @@
-# Assets — Struktur, Aturan, dan Lisensi
+# Assets — Structure, Rules, and Licensing
 
-Mulai dari [`Assets/INDEX.md`](../Assets/INDEX.md) / `Assets/index.json`.
-Jangan scan rekursif seluruh `Assets/`.
+Start with [`Assets/INDEX.md`](../Assets/INDEX.md) and `Assets/index.json`.
+Never recursively scan the entire `Assets/` directory.
 
-## Struktur folder
+## Directory Layout
 
-```
+```text
 Assets/
   Block/
-    Texture/<CategoryName>/*.png   texture block buat terraform & bangunan (Oak, Stone, Earth, ...)
-    Model/*.json                   model block JSON (+ blockstates/)
-  Font/                            .png glyph atlas, .ttf (PressStart2P), .json definisi font
-  Item/<CategoryName>/*.png        texture item 2D yang dipegang/dipakai player (Armor, Weapons, Tools, Food, ...)
+    Texture/<CategoryName>/*.png   3D block textures for terrain & buildings (Oak, Stone, Earth, ...)
+    Model/*.json                   Block model JSONs (+ blockstates/)
+  Font/                            Glyph atlases (.png), PressStart2P (.ttf), font JSONs
+  Item/<CategoryName>/*.png        2D item sprites held/worn/carried by players (Armor, Weapons, Tools, Food, ...)
   Mob/
-    Texture/<CategoryName>/*.png   texture mob/entity (Zombie, Creeper, Skeleton, ...)
-    Model/*.json                   geo JSON mob buatan studio
+    Texture/<CategoryName>/*.png   Mob/entity textures (Zombie, Creeper, Skeleton, ...)
+    Model/*.json                   Studio-authored mob geometry JSONs
   Particle/                        Effects/, Colormap/, Painting/
   Sky/
-    Sun/sun.png                    tekstur matahari vanilla
-    Moon/*.png                     8 fase bulan vanilla (full_moon, crescent, dll)
+    Sun/sun.png                    Vanilla sun texture
+    Moon/*.png                     8 vanilla moon phases (full_moon, crescent, etc.)
     Environment/*.png              clouds, end_sky, end_flash, rain, snow
   Player/
-    Skin/*.png                     18 skin default (steve.png = wide, alex.png = slim, dst)
-    Model/*.json                   geo JSON player (player_steve.json, player_alex.json)
-  Movement/                        definisi animasi (player/, humanoid/, movements.json, mobs.json)
+    Skin/*.png                     18 default player skins (steve.png = wide, alex.png = slim, etc.)
+    Model/*.json                   Studio-authored player geometry JSONs (player_steve.json, player_alex.json)
+  Movement/                        Animation JSONs (player/, humanoid/, movements.json, mobs.json)
 ```
 
-## Bedain `Item` vs `Block` (PENTING)
+## `Item` vs `Block` Distinction (CRITICAL)
 
-Jangan sampai ketukar atau dobel kategori antara `Item` dan `Block`:
-- **`Assets/Block/Texture/<CategoryName>/`**: material 3D untuk **terraform, tanah, pohon, bangunan** (`Earth/`, `Stone/`, `Oak/`, `Ore/`, `Glass/`, dll).
-- **`Assets/Item/<CategoryName>/`**: sprite 2D untuk barang yang **dipegang, dipakai, atau ada di inventory player** (`Armor/`, `Weapons/`, `Tools/`, `Food/`, `Potions/`, `Materials/`, `Dyes/`, `Books/`, `Buckets/`, `Bundles/`, `Maps/`, `MusicDiscs/`, `SpawnEggs/`, `Fireworks/`, `PotterySherds/`, `SmithingTemplates/`, `Trims/`, `Vehicles/`, `Decorations/`, `Misc/`).
+Never mix up or duplicate categories between `Item` and `Block`:
+- **`Assets/Block/Texture/<CategoryName>/`**: 3D surface textures for **terrain, soil, water, stone, trees, and buildings** (`Earth/`, `Stone/`, `Oak/`, `Ore/`, `Glass/`, etc.).
+- **`Assets/Item/<CategoryName>/`**: 2D sprites for objects **held, equipped, consumed, or carried in inventory** (`Armor/`, `Weapons/`, `Tools/`, `Food/`, `Potions/`, `Materials/`, `Dyes/`, `Books/`, `Buckets/`, `Bundles/`, `Maps/`, `MusicDiscs/`, `SpawnEggs/`, `Fireworks/`, `PotterySherds/`, `SmithingTemplates/`, `Trims/`, `Vehicles/`, `Decorations/`, `Misc/`).
 
-## Regenerasi & Maintenance
+## Regeneration & Maintenance
 
-Butuh Minecraft Java Edition terinstall (`%APPDATA%\.minecraft\versions\`):
+Requires a local Minecraft Java Edition installation (`%APPDATA%\.minecraft\versions\`):
 
 ```powershell
 powershell -ExecutionPolicy Bypass -File Setting\tools\extract_vanilla.ps1
 ```
 
-Script di atas otomatis:
-1. Extract semua texture/model/font/particle vanilla ke `Assets/` (tanpa subfolder `/Minecraft`).
-2. Menjalankan `Setting/tools/sort_textures.py` (memisahkan klasifikasi `Block/Texture` vs `Item`).
-3. Menjalankan `Setting/tools/build_asset_index.py` (memperbarui `Assets/index.json` & `Assets/INDEX.md`).
+This script automatically:
+1. Extracts all vanilla textures, models, fonts, particles, and sky assets into `Assets/` (without any `/minecraft` subfolder).
+2. Runs `Setting/tools/sort_textures.py` to separate `Block/Texture` vs `Item` cleanly.
+3. Runs `Setting/tools/build_asset_index.py` to refresh `Assets/index.json` and `Assets/INDEX.md`.
 
-## Lisensi
+## Licensing
 
-- **Tidak ada asset substitusi**: semua texture/skin murni vanilla dari jar Minecraft pemilik (repo privat ini, konsumsi pemilik).
-- **Vanilla Minecraft** (`Block/`, `Item/`, `Mob/Texture/`, `Player/Skin/`, `Particle/`, `Sky/`, `Font/*.png|*.json`): copyright Mojang/Microsoft — lihat [`LICENSE-MOJANG.md`](../LICENSE-MOJANG.md). Jangan ubah repo ini menjadi publik selama asset vanilla masih ada di dalamnya.
+- **No substituted placeholder textures**: All textures and skins are genuine vanilla assets extracted from the owner's Minecraft jar (private repository, owner consumption only).
+- **Mojang / Microsoft copyright** (`Block/`, `Item/`, `Mob/Texture/`, `Player/Skin/`, `Particle/`, `Sky/`, `Font/*.png|*.json`): See [`LICENSE-MOJANG.md`](../LICENSE-MOJANG.md). Never make this repository public while vanilla assets remain tracked inside it.
 - **Press Start 2P** (`Assets/Font/PressStart2P-Regular.ttf`): SIL Open Font License 1.1 (`Assets/Font/OFL.txt`).
-- **Karya repo ini**: `Mob/Model/*.json`, `Player/Model/*.json`, `Movement/*.json`.
+- **Original repository assets**: `Mob/Model/*.json`, `Player/Model/*.json`, and `Movement/*.json`.

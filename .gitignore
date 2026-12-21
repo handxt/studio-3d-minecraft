@@ -1,14 +1,14 @@
 *.log
 
-# Repo ini PRIVAT (konsumsi pemilik sendiri, dibaca AI lewat konektor GitHub):
-# texture/model vanilla di Assets/ SENGAJA ke-track di sini. JANGAN jadikan
-# repo ini publik tanpa menghapusnya dulu — lihat LICENSE-MOJANG.md.
-# Regenerasi dari jar: Setting\tools\extract_vanilla.ps1
+# This repository is PRIVATE (owner use only, read by AI as a skill/knowledge base):
+# Vanilla Minecraft textures/models in Assets/ are intentionally tracked here.
+# NEVER make this repo public without removing vanilla assets first — see LICENSE-MOJANG.md.
+# Regenerate locally from your Minecraft jar: Setting\tools\extract_vanilla.ps1
 
-# Bundle Colab (mengandung texture vanilla di textures/)
+# Legacy Colab bundle path
 Render/studio_bundle.zip
 
-# Output hasil kerja (video/frame/scene export/bundle — jangan ke-push)
+# Generated work outputs (renders, frames, scene exports, deliverable zips — do not push)
 Output/**/*.mp4
 Output/**/*.png
 Output/**/*.zip

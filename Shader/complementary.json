@@ -2,7 +2,7 @@
   "format": "studio-shader",
   "version": 1,
   "name": "complementary",
-  "description": "Gaya Complementary Java: warna cerah & bersih, cahaya matahari crisp, pantulan air jernih dengan kilau ombak, bloom halus pada blok menyala.",
+  "description": "Complementary Java style: crisp sunlight, cool sky shadows, clear reflective water, gentle foliage wind, soft emissive bloom, zero fog.",
   "sky": {
     "zenith": [0.14, 0.42, 0.90],
     "horizon": [0.60, 0.82, 0.98],
@@ -46,9 +46,9 @@
     "clearcoat_tint": [1.0, 0.98, 0.94]
   },
   "atmosphere": {
-    "fog_start": 18.0,
-    "fog_end": 75.0,
-    "fog_density": 0.55
+    "fog_start": 120.0,
+    "fog_end": 220.0,
+    "fog_density": 0.0
   },
   "post": {
     "tone_map": "aces",

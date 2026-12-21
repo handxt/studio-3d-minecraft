@@ -1,23 +1,23 @@
 # Movement
 
-Definisi gerakan (animasi) per entity — **sumber kebenaran tunggal**
-buat `Render/fast_engine/`. Isi folder ini file JSON
-buatan Studio sendiri (bukan extract dari jar).
+Entity animation definitions — the **single source of truth** consumed by
+`Render/fast_engine/dump_scene.py`. All JSON files here are studio-authored
+(not extracted from the Minecraft jar).
 
-## Struktur
+## Structure
 
+```text
+player/idle.json      implemented — gentle breathing & arm sway
+player/walk.json      implemented — phase 7, leg swing 0.9, arm swing 0.7, vertical bob
+player/punch.json     implemented — phase 5.2, right arm -1.45, cubed easing curve
+player/run.json       spec-only — faster walk cycle + forward lean
+humanoid/zombie.json  zombie pose (arms raised forward); walk/punch inherit player timings
+movements.json        index of all animation definitions above
+mobs.json             roster of all mob texture groups in Assets/Mob/Texture/
 ```
-player/idle.json      implemented — ayunan lengan pelan
-player/walk.json      implemented — fase 7, kaki 0.9, lengan 0.7, bob
-player/punch.json     implemented — fase 5.2, lengan kanan -1.45, curve cubed
-player/run.json       spec-only — turunan walk lebih cepat + lean
-humanoid/zombie.json  pose khas zombie (lengan ke depan), walk/punch ikut player
-movements.json        indeks semua file di atas
-mobs.json             roster SEMUA grup texture mob
-```
 
-## Per mob
+## Per-Mob Notes
 
-- **Humanoid** (zombie, husk, drowned, skeleton, stray, wither_skeleton, player):
-  model di `Assets/Mob/Model/` atau `Assets/Player/Model/`, gerakannya pakai file `player/` di atas.
-- **Mob lain**: texture ada di `Assets/Mob/Texture/`, model + gerakannya **pending** (`mobs.json`).
+- **Humanoids** (`zombie`, `husk`, `drowned`, `skeleton`, `stray`, `wither_skeleton`, `player`):
+  models live in `Assets/Mob/Model/` or `Assets/Player/Model/`, using the `player/` timings above.
+- **Other mobs**: textures are in `Assets/Mob/Texture/`; custom models and animations are marked `pending` in `mobs.json`.
