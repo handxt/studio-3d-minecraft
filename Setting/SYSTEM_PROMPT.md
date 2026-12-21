@@ -16,8 +16,9 @@ animation, or cinematic bundle.
      The **user** performs the actual rendering on Google Colab T4 (or their GPU).
    - Every delivery to the user MUST include:
      1. Exact path to the `.zip` file in `Output/`.
-     2. Exact copy-paste Google Colab shell commands (`!unzip`, `!pip install`,
-        `!python3 render_colab.py` or `gpu_render.py`).
+     2. Exact copy-paste Google Colab shell commands (including NVIDIA EGL setup
+        `10_nvidia.json` + `libnvidia-gl-$V` so Colab uses the T4 GPU instead of
+        CPU `llvmpipe`, plus `!unzip`, `!pip install`, and `!python3 render_colab.py`).
      3. Clear summary of clips, duration, resolution, FPS, shader, and time presets used.
 
 ---

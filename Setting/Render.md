@@ -37,6 +37,7 @@ for the full `dump.npz` schema and Colab instructions.
 
 ## Critical Render Gotchas
 
+- **Enable hardware NVIDIA EGL in Colab instructions**: Always include the `10_nvidia.json` + `libnvidia-gl-$V` setup lines before running `gpu_render.py` on Google Colab so the container uses the NVIDIA T4 GPU instead of silently falling back to CPU `llvmpipe`.
 - **Zero fog by default**: All `Shader/*.json` presets use `fog_density: 0.0`, and `--no-fog` explicitly forces fog off regardless of preset overrides.
 - **Vertical camera FOV**: Always `angle_y = radians(55)`.
 - **Vanilla foliage/grass textures are grayscale**: They must receive linear-space tint multiplication (leaves `(0.16, 0.8, 0.05)`, grass `(0.25, 0.5, 0.12)`) and alpha cutout (`tex_alpha_mode = 1`).

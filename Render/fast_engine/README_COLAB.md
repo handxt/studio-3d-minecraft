@@ -17,7 +17,16 @@ Primary GPU renderer for **Studio 3D Minecraft** powered by **ModernGL headless 
 
 ## Google Colab Commands (Run by User on T4 GPU)
 
+> **Important (Enable Hardware NVIDIA EGL):** Without `10_nvidia.json` and
+> `libnvidia-gl`, Google Colab containers silently fall back to CPU `llvmpipe`
+> (~2.5s/frame). Run the EGL setup lines once per Colab runtime and verify
+> `GPU_GL:` prints `NVIDIA Tesla T4` (not `llvmpipe`).
+
 ```bash
+# 0) Enable hardware NVIDIA EGL on Google Colab T4
+!mkdir -p /usr/share/glvnd/egl_vendor.d
+!echo '{"file_format_version":"1.0.0","ICD":{"library_path":"libEGL_nvidia.so.0"}}' > /usr/share/glvnd/egl_vendor.d/10_nvidia.json
+!V=$(nvidia-smi --query-gpu=driver_version --format=csv,noheader | head -n1 | cut -d. -f1) && apt-get -qq update && apt-get -qq install -y libnvidia-gl-$V
 !pip install -q moderngl numpy pillow
 
 # 1a) Dump from scene.json (pure Python)

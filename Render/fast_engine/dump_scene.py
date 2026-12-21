@@ -235,19 +235,28 @@ class GeometryBuilder:
         return self.add_mesh(np.asarray(verts, dtype=np.float32), quads)
 
     def add_skin_box(self, size_px, center_px, uv_map, mat_id: int) -> int:
-        """Kotak pixel skin (16px = 1 blok) dengan UV 64x64."""
+        """Skin pixel box (16px = 1 block) mapped to 64x64 Mojang skin UV.
+
+        Character faces -Y (y0 = front, y1 = back, x0 = character right, x1 = character left).
+        """
         w, h, d = size_px[0] / 16.0, size_px[2] / 16.0, size_px[1] / 16.0
         cx, cy, cz = center_px[0] / 16.0, -center_px[2] / 16.0, center_px[1] / 16.0
         x0, x1 = cx - w / 2, cx + w / 2
         y0, y1 = cy - h / 2, cy + h / 2
         z0, z1 = cz - d / 2, cz + d / 2
         faces = [
-            ("px", [(x1, y0, z0), (x1, y1, z0), (x1, y1, z1), (x1, y0, z1)]),
-            ("nx", [(x0, y1, z0), (x0, y0, z0), (x0, y0, z1), (x0, y1, z1)]),
-            ("py", [(x0, y1, z1), (x1, y1, z1), (x1, y0, z1), (x0, y0, z1)]),
-            ("ny", [(x0, y0, z0), (x1, y0, z0), (x1, y1, z0), (x0, y1, z0)]),
-            ("pz", [(x1, y0, z0), (x0, y0, z0), (x0, y0, z1), (x1, y0, z1)]),
-            ("nz", [(x0, y1, z0), (x1, y1, z0), (x1, y1, z1), (x0, y1, z1)]),
+            # Right side of character (-X), left=y1 (back) -> right=y0 (front)
+            ("px", [(x0, y1, z0), (x0, y0, z0), (x0, y0, z1), (x0, y1, z1)]),
+            # Left side of character (+X), left=y0 (front) -> right=y1 (back)
+            ("nx", [(x1, y0, z0), (x1, y1, z0), (x1, y1, z1), (x1, y0, z1)]),
+            # Top (+Z), bottom edge touches front (y0)
+            ("py", [(x0, y0, z1), (x1, y0, z1), (x1, y1, z1), (x0, y1, z1)]),
+            # Bottom (-Z), outward winding
+            ("ny", [(x0, y1, z0), (x1, y1, z0), (x1, y0, z0), (x0, y0, z0)]),
+            # Front (-Y), viewer facing +Y: left=x0, right=x1
+            ("pz", [(x0, y0, z0), (x1, y0, z0), (x1, y0, z1), (x0, y0, z1)]),
+            # Back (+Y), viewer facing -Y: left=x1, right=x0
+            ("nz", [(x1, y1, z0), (x0, y1, z0), (x0, y1, z1), (x1, y1, z1)]),
         ]
         verts = []
         quads = []
@@ -262,12 +271,23 @@ class GeometryBuilder:
 
 
 SKIN_UV = {
-    "head":  {"px": [0, 8, 8, 8],   "nx": [16, 8, 8, 8],  "py": [8, 0, 8, 8],   "ny": [16, 0, 8, 8],  "pz": [8, 8, 8, 8],   "nz": [24, 8, 8, 8]},
-    "torso": {"px": [16, 20, 4, 12], "nx": [28, 20, 4, 12], "py": [20, 16, 8, 4], "ny": [28, 16, 8, 4], "pz": [20, 20, 8, 12], "nz": [32, 20, 8, 12]},
-    "armR":  {"px": [40, 20, 4, 12], "nx": [48, 20, 4, 12], "py": [44, 16, 4, 4], "ny": [48, 16, 4, 4], "pz": [44, 20, 4, 12], "nz": [52, 20, 4, 12]},
-    "armL":  {"px": [32, 52, 4, 12], "nx": [40, 52, 4, 12], "py": [36, 48, 4, 4], "ny": [40, 48, 4, 4], "pz": [36, 52, 4, 12], "nz": [44, 52, 4, 12]},
-    "legR":  {"px": [0, 20, 4, 12],  "nx": [8, 20, 4, 12],  "py": [4, 16, 4, 4],  "ny": [8, 16, 4, 4],  "pz": [4, 20, 4, 12],  "nz": [12, 20, 4, 12]},
-    "legL":  {"px": [16, 52, 4, 12], "nx": [24, 52, 4, 12], "py": [20, 48, 4, 4], "ny": [24, 48, 4, 4], "pz": [20, 52, 4, 12], "nz": [28, 52, 4, 12]},
+    "head":         {"px": [0, 8, 8, 8],   "nx": [16, 8, 8, 8],  "py": [8, 0, 8, 8],   "ny": [16, 0, 8, 8],  "pz": [8, 8, 8, 8],   "nz": [24, 8, 8, 8]},
+    "torso":        {"px": [16, 20, 4, 12], "nx": [28, 20, 4, 12], "py": [20, 16, 8, 4], "ny": [28, 16, 8, 4], "pz": [20, 20, 8, 12], "nz": [32, 20, 8, 12]},
+    "armR":         {"px": [40, 20, 4, 12], "nx": [48, 20, 4, 12], "py": [44, 16, 4, 4], "ny": [48, 16, 4, 4], "pz": [44, 20, 4, 12], "nz": [52, 20, 4, 12]},
+    "armL":         {"px": [32, 52, 4, 12], "nx": [40, 52, 4, 12], "py": [36, 48, 4, 4], "ny": [40, 48, 4, 4], "pz": [36, 52, 4, 12], "nz": [44, 52, 4, 12]},
+    "armR_slim":    {"px": [40, 20, 4, 12], "nx": [47, 20, 4, 12], "py": [44, 16, 3, 4], "ny": [47, 16, 3, 4], "pz": [44, 20, 3, 12], "nz": [51, 20, 3, 12]},
+    "armL_slim":    {"px": [32, 52, 4, 12], "nx": [39, 52, 4, 12], "py": [36, 48, 3, 4], "ny": [39, 48, 3, 4], "pz": [36, 52, 3, 12], "nz": [43, 52, 3, 12]},
+    "legR":         {"px": [0, 20, 4, 12],  "nx": [8, 20, 4, 12],  "py": [4, 16, 4, 4],  "ny": [8, 16, 4, 4],  "pz": [4, 20, 4, 12],  "nz": [12, 20, 4, 12]},
+    "legL":         {"px": [16, 52, 4, 12], "nx": [24, 52, 4, 12], "py": [20, 48, 4, 4], "ny": [24, 48, 4, 4], "pz": [20, 52, 4, 12], "nz": [28, 52, 4, 12]},
+    # 64x64 skin outer overlay layers
+    "hat":          {"px": [32, 8, 8, 8],   "nx": [48, 8, 8, 8],  "py": [40, 0, 8, 8],  "ny": [48, 0, 8, 8],  "pz": [40, 8, 8, 8],  "nz": [56, 8, 8, 8]},
+    "jacket":       {"px": [16, 36, 4, 12], "nx": [28, 36, 4, 12], "py": [20, 32, 8, 4], "ny": [28, 32, 8, 4], "pz": [20, 36, 8, 12], "nz": [32, 36, 8, 12]},
+    "sleeveR":      {"px": [40, 36, 4, 12], "nx": [48, 36, 4, 12], "py": [44, 32, 4, 4], "ny": [48, 32, 4, 4], "pz": [44, 36, 4, 12], "nz": [52, 36, 4, 12]},
+    "sleeveL":      {"px": [48, 52, 4, 12], "nx": [56, 52, 4, 12], "py": [52, 48, 4, 4], "ny": [56, 48, 4, 4], "pz": [52, 52, 4, 12], "nz": [60, 52, 4, 12]},
+    "sleeveR_slim": {"px": [40, 36, 4, 12], "nx": [47, 36, 4, 12], "py": [44, 32, 3, 4], "ny": [47, 32, 3, 4], "pz": [44, 36, 3, 12], "nz": [51, 36, 3, 12]},
+    "sleeveL_slim": {"px": [48, 52, 4, 12], "nx": [55, 52, 4, 12], "py": [52, 48, 3, 4], "ny": [55, 48, 3, 4], "pz": [52, 52, 3, 12], "nz": [59, 52, 3, 12]},
+    "pantsR":       {"px": [0, 36, 4, 12],  "nx": [8, 36, 4, 12],  "py": [4, 32, 4, 4],  "ny": [8, 32, 4, 4],  "pz": [4, 36, 4, 12],  "nz": [12, 36, 4, 12]},
+    "pantsL":       {"px": [0, 52, 4, 12],  "nx": [8, 52, 4, 12],  "py": [4, 48, 4, 4],  "ny": [8, 48, 4, 4],  "pz": [4, 52, 4, 12],  "nz": [12, 52, 4, 12]},
 }
 
 
@@ -281,12 +301,15 @@ def build_dump(scene_path: Path, textures_dir: Path | None, out_path: Path,
     geo = GeometryBuilder()
 
     total_frames = frames_override or int(scene_data.get("frames", 96))
-    fps = fps_override or int(scene_data.get("fps", 24))
+    fps = fps_override or int(scene_data.get("fps", 60))
 
-    # 1. Ground (32x32 grass)
-    grass_ground_id = mats.get("grass_block", tint=(0.25, 0.5, 0.12), force_mode=0)
-    ground_oi = geo.add_ground_grid(32, grass_ground_id)
-    static_transforms: dict[int, np.ndarray] = {ground_oi: np.eye(4, dtype=np.float32)}
+    # 1. Ground (minimum 3-5 chunks = 48x48..80x80+ by default; pass ground_size=0 to omit)
+    ground_size = int(scene_data.get("ground_size", 80))
+    static_transforms: dict[int, np.ndarray] = {}
+    if ground_size > 0:
+        grass_ground_id = mats.get("grass_block", tint=(0.25, 0.5, 0.12), force_mode=0)
+        ground_oi = geo.add_ground_grid(ground_size, grass_ground_id)
+        static_transforms[ground_oi] = np.eye(4, dtype=np.float32)
 
     # 2. Objects
     dynamic_blocks: list[tuple[int, dict]] = []
@@ -318,18 +341,55 @@ def build_dump(scene_path: Path, textures_dir: Path | None, out_path: Path,
             sc = obj.get("scale", [1.0, 1.0, 1.0])
             static_transforms[oi] = make_transform(pos, scale=(sc[0], sc[2], sc[1]))
 
-    # 3. Character
-    char_cfg = scene_data.get("character", {})
-    skin_key = char_cfg.get("skin", "steve")
-    skin_id = mats.get(skin_key, force_mode=0)
-    slim = "slim" in skin_key.lower() or skin_key.lower() == "alex"
+    # 3. Characters (single "character" or multi-character "characters" list)
+    if "characters" in scene_data:
+        char_specs = list(scene_data["characters"] or [])
+    elif "character" in scene_data:
+        char_specs = [scene_data["character"]] if scene_data["character"] is not None else []
+    else:
+        char_specs = [{"skin": "steve", "animation": "idle"}]
 
-    legR_oi = geo.add_skin_box((4, 12, 4), (0, -6, 0), SKIN_UV["legR"], skin_id)
-    legL_oi = geo.add_skin_box((4, 12, 4), (0, -6, 0), SKIN_UV["legL"], skin_id)
-    torso_oi = geo.add_skin_box((8, 12, 4), (0, 0, 0), SKIN_UV["torso"], skin_id)
-    armR_oi = geo.add_skin_box((4, 12, 4), (0, -6, 0), SKIN_UV["armR"], skin_id)
-    armL_oi = geo.add_skin_box((4, 12, 4), (0, -6, 0), SKIN_UV["armL"], skin_id)
-    head_oi = geo.add_skin_box((8, 8, 8), (0, 4, 0), SKIN_UV["head"], skin_id)
+    char_actors = []
+    for char_cfg in char_specs:
+        skin_key = char_cfg.get("skin", "steve")
+        skin_id = mats.get(skin_key, force_mode=0)
+        slim = bool(char_cfg.get("slim", False)) or "slim" in skin_key.lower() or skin_key.lower() == "alex"
+        arm_w = 3 if slim else 4
+        arm_x = 5.5 if slim else 6.0
+        arm_r_uv = SKIN_UV["armR_slim" if slim else "armR"]
+        arm_l_uv = SKIN_UV["armL_slim" if slim else "armL"]
+
+        legR_oi = geo.add_skin_box((4, 12, 4), (0, -6, 0), SKIN_UV["legR"], skin_id)
+        legL_oi = geo.add_skin_box((4, 12, 4), (0, -6, 0), SKIN_UV["legL"], skin_id)
+        torso_oi = geo.add_skin_box((8, 12, 4), (0, 0, 0), SKIN_UV["torso"], skin_id)
+        armR_oi = geo.add_skin_box((arm_w, 12, 4), (0, -6, 0), arm_r_uv, skin_id)
+        armL_oi = geo.add_skin_box((arm_w, 12, 4), (0, -6, 0), arm_l_uv, skin_id)
+        head_oi = geo.add_skin_box((8, 8, 8), (0, 4, 0), SKIN_UV["head"], skin_id)
+
+        overlays = {}
+        if mats.tex_arrays[skin_id].shape[0] >= 64:
+            ov_id = mats.get(skin_key, force_mode=1)
+            sl_r_uv = SKIN_UV["sleeveR_slim" if slim else "sleeveR"]
+            sl_l_uv = SKIN_UV["sleeveL_slim" if slim else "sleeveL"]
+            overlays = {
+                "legR": geo.add_skin_box((4.5, 12.5, 4.5), (0, -6, 0), SKIN_UV["pantsR"], ov_id),
+                "legL": geo.add_skin_box((4.5, 12.5, 4.5), (0, -6, 0), SKIN_UV["pantsL"], ov_id),
+                "torso": geo.add_skin_box((8.5, 12.5, 4.5), (0, 0, 0), SKIN_UV["jacket"], ov_id),
+                "armR": geo.add_skin_box((arm_w + 0.5, 12.5, 4.5), (0, -6, 0), sl_r_uv, ov_id),
+                "armL": geo.add_skin_box((arm_w + 0.5, 12.5, 4.5), (0, -6, 0), sl_l_uv, ov_id),
+                "head": geo.add_skin_box((9.0, 9.0, 9.0), (0, 4, 0), SKIN_UV["hat"], ov_id),
+            }
+
+        char_actors.append({
+            "cfg": char_cfg,
+            "arm_x": arm_x,
+            "parts": {
+                "legR": legR_oi, "legL": legL_oi, "torso": torso_oi,
+                "armR": armR_oi, "armL": armL_oi, "head": head_oi,
+            },
+            "overlays": overlays,
+            "prev_pose": {"armL": 0.0, "armR": 0.0, "legL": 0.0, "legR": 0.0, "torsoX": 0.0, "torsoY": 0.0, "bob": 0.0},
+        })
 
     n_obj = len(geo.obj_range) - 1
     obj_mats = np.zeros((total_frames, n_obj, 4, 4), dtype=np.float32)
@@ -345,8 +405,6 @@ def build_dump(scene_path: Path, textures_dir: Path | None, out_path: Path,
         base_scale = obj.get("scale", [1.0, 1.0, 1.0])
         for fi in range(total_frames):
             frame = fi + 1
-            # Match Blender STEP/interpolated keys
-            # (interp_keys handles any position/scale keys cleanly)
             if "position" in keys[0] and "scale" in keys[0]:
                 vals = interp_keys(keys, frame, ["position", "scale"])
                 p, s = vals["position"], vals["scale"]
@@ -361,59 +419,71 @@ def build_dump(scene_path: Path, textures_dir: Path | None, out_path: Path,
             obj_mats[fi, oi] = make_transform(convert(p), scale=(s[0], s[2], s[1]))
 
     # Character & Camera animation per frame
-    path = char_cfg.get("path")
-    segments = char_cfg.get("segments", [])
-    default_anim = char_cfg.get("animation", "idle")
     cam_track = scene_data.get("camera_track")
     static_cam = None
     if not cam_track:
         cam_cfg = scene_data.get("camera", {"position": [0, 2, 5], "target": [0, 1, 0]})
         static_cam = look_at_cam_mat(convert(cam_cfg["position"]), convert(cam_cfg["target"]))
 
-    arm_sx = 0.75 if slim else 1.0
-    prev_pose = {"armL": 0.0, "armR": 0.0, "legL": 0.0, "legR": 0.0, "torsoY": 0.0, "bob": 0.0}
-
     for fi in range(total_frames):
         frame = fi + 1
         t = fi / fps
-        mode = default_anim
-        for seg in segments:
-            if seg["from"] <= frame <= seg["to"]:
-                mode = seg["animation"]
-                break
+        for actor in char_actors:
+            char_cfg = actor["cfg"]
+            path = char_cfg.get("path")
+            segments = char_cfg.get("segments", [])
+            default_anim = char_cfg.get("animation", "idle")
+            mode = default_anim
+            for seg in segments:
+                if seg["from"] <= frame <= seg["to"]:
+                    mode = seg["animation"]
+                    break
 
-        pose = {"armL": 0.0, "armR": 0.0, "legL": 0.0, "legR": 0.0, "torsoY": 0.0, "bob": 0.0}
-        if mode == "walk":
-            s = math.sin(t * 7.0)
-            pose.update(legL=s * 0.9, legR=-s * 0.9, armL=-s * 0.7, armR=s * 0.7,
-                        bob=abs(math.cos(t * 7.0)) * 0.045)
-        elif mode == "punch":
-            p = max(math.sin(t * 5.2), 0.0) ** 3
-            pose.update(armR=-1.45 * p, armL=0.18 * p, torsoY=0.22 * p)
-        else:
-            b = math.sin(t * 1.5) * 0.05
-            pose.update(armL=b, armR=-b)
+            pose = {"armL": 0.0, "armR": 0.0, "legL": 0.0, "legR": 0.0, "torsoX": 0.0, "torsoY": 0.0, "bob": 0.0}
+            if mode == "walk":
+                s = math.sin(t * 7.0)
+                pose.update(legL=s * 0.9, legR=-s * 0.9, armL=-s * 0.7, armR=s * 0.7,
+                            bob=abs(math.cos(t * 7.0)) * 0.045)
+            elif mode == "run":
+                s = math.sin(t * 9.5)
+                pose.update(legL=s * 1.05, legR=-s * 1.05, armL=-s * 0.85, armR=s * 0.85,
+                            torsoX=-0.12, bob=abs(math.cos(t * 9.5)) * 0.06)
+            elif mode == "punch":
+                p = max(math.sin(t * 5.2), 0.0) ** 3
+                pose.update(armR=-1.45 * p, armL=0.18 * p, torsoY=0.22 * p)
+            else:
+                b = math.sin(t * 1.5) * 0.05
+                pose.update(armL=b, armR=-b)
 
-        for k in pose:
-            prev_pose[k] += (pose[k] - prev_pose[k]) * 0.35
+            prev_pose = actor["prev_pose"]
+            for k in pose:
+                prev_pose[k] += (pose[k] - prev_pose[k]) * 0.35
 
-        if path:
-            pos = interp_keys(path, frame, ["position"])["position"]
-            nxt = interp_keys(path, min(frame + 1, total_frames), ["position"])["position"]
-            root_loc = convert([pos[0], prev_pose["bob"], pos[2]])
-            dx, dz = nxt[0] - pos[0], nxt[2] - pos[2]
-            yaw = math.atan2(dx, dz) if (dx or dz) else 0.0
-        else:
-            root_loc = (0.0, 0.0, prev_pose["bob"])
-            yaw = 0.0
+            if path:
+                pos = interp_keys(path, frame, ["position"])["position"]
+                nxt = interp_keys(path, min(frame + 1, total_frames), ["position"])["position"]
+                root_loc = convert([pos[0], pos[1] + prev_pose["bob"], pos[2]])
+                dx, dz = nxt[0] - pos[0], nxt[2] - pos[2]
+                yaw = math.atan2(dx, dz) if (dx or dz) else float(char_cfg.get("yaw", 0.0))
+            else:
+                base_p = char_cfg.get("position", [0.0, 0.0, 0.0])
+                root_loc = convert([base_p[0], base_p[1] + prev_pose["bob"], base_p[2]])
+                yaw = float(char_cfg.get("yaw", 0.0))
 
-        root_m = make_transform(root_loc, rot_xyz=(0.0, 0.0, yaw))
-        obj_mats[fi, legR_oi] = root_m @ make_transform((2 / 16, 0, 12 / 16), (prev_pose["legR"], 0, 0))
-        obj_mats[fi, legL_oi] = root_m @ make_transform((-2 / 16, 0, 12 / 16), (prev_pose["legL"], 0, 0))
-        obj_mats[fi, torso_oi] = root_m @ make_transform((0, 0, 18 / 16), (0, prev_pose["torsoY"], 0))
-        obj_mats[fi, armR_oi] = root_m @ make_transform((6 / 16, 0, 24 / 16), (prev_pose["armR"], 0, 0), (arm_sx, 1.0, 1.0))
-        obj_mats[fi, armL_oi] = root_m @ make_transform((-6 / 16, 0, 24 / 16), (prev_pose["armL"], 0, 0), (arm_sx, 1.0, 1.0))
-        obj_mats[fi, head_oi] = root_m @ make_transform((0, 0, 24 / 16))
+            root_m = make_transform(root_loc, rot_xyz=(0.0, 0.0, yaw))
+            ax = actor["arm_x"] / 16.0
+            part_mats = {
+                "legR":  root_m @ make_transform((-2 / 16, 0, 12 / 16), (prev_pose["legR"], 0, 0)),
+                "legL":  root_m @ make_transform((2 / 16, 0, 12 / 16),  (prev_pose["legL"], 0, 0)),
+                "torso": root_m @ make_transform((0, 0, 18 / 16),       (prev_pose["torsoX"], prev_pose["torsoY"], 0)),
+                "armR":  root_m @ make_transform((-ax, 0, 24 / 16),     (prev_pose["armR"], 0, 0)),
+                "armL":  root_m @ make_transform((ax, 0, 24 / 16),      (prev_pose["armL"], 0, 0)),
+                "head":  root_m @ make_transform((0, 0, 24 / 16)),
+            }
+            for pname, oi in actor["parts"].items():
+                obj_mats[fi, oi] = part_mats[pname]
+            for pname, oi in actor["overlays"].items():
+                obj_mats[fi, oi] = part_mats[pname]
 
         if cam_track:
             vals = interp_keys(cam_track, frame, ["position", "target"])

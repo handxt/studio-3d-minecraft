@@ -32,6 +32,8 @@ ModernGL headless EGL + 4× MSAA + `h264_nvenc`).
 ```bash
 !unzip -q <bundle>.zip -d studio_render
 %cd studio_render
+!mkdir -p /usr/share/glvnd/egl_vendor.d && echo '{"file_format_version":"1.0.0","ICD":{"library_path":"libEGL_nvidia.so.0"}}' > /usr/share/glvnd/egl_vendor.d/10_nvidia.json
+!V=$(nvidia-smi --query-gpu=driver_version --format=csv,noheader | head -n1 | cut -d. -f1) && apt-get -qq update && apt-get -qq install -y libnvidia-gl-$V
 !pip install -q moderngl numpy pillow
 !python3 render_colab.py
 ```

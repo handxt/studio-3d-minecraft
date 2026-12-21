@@ -45,7 +45,7 @@
 
 ## Animations (`Assets/Movement/`)
 
-- Player animation specs live in `Assets/Movement/player/*.json` (`idle`, `walk`, `punch` are implemented in `Render/fast_engine/dump_scene.py`; `run` is `spec-only`).
+- Player animation specs live in `Assets/Movement/player/*.json` (`idle`, `walk`, `run`, `punch` are implemented in `Render/fast_engine/dump_scene.py`).
 - Humanoid mob overrides: `Assets/Movement/humanoid/zombie.json`.
 - Mob roster: `Assets/Movement/mobs.json`.
 

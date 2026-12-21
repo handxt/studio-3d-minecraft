@@ -64,6 +64,7 @@ vec3 eval_sky(vec3 dir, float include_disc) {
 _SHADOW_VERT = """
 #version 330
 in vec3 in_pos;
+in vec3 in_nrm;
 in vec2 in_uv;
 in float in_kind;
 
@@ -79,6 +80,7 @@ out vec2 v_uv;
 
 void main() {
     vec3 wp = (u_model * vec4(in_pos, 1.0)).xyz;
+    vec3 wn = (u_model * vec4(in_nrm, 0.0)).xyz;
     if (u_wind_enabled == 1) {
         int k = int(in_kind + 0.5);
         if (k == 1) {
@@ -86,7 +88,7 @@ void main() {
             wp.y += cos(u_time * u_wind_speed * 0.83 + wp.y * 1.5 + wp.z * 1.2) * (u_foliage_amp * 0.7);
             wp.z += sin(u_time * u_wind_speed * 1.17 + wp.x + wp.y) * (u_foliage_amp * 0.35);
         } else if (k == 2) {
-            float anchor = clamp(wp.z - floor(wp.z + 0.0001), 0.0, 1.0);
+            float anchor = (abs(wn.z) > 0.5) ? (wn.z > 0.0 ? 1.0 : 0.0) : clamp(in_uv.y, 0.0, 1.0);
             wp.x += sin(u_time * (u_wind_speed * 1.25) + wp.x * 1.8 + wp.y * 1.3) * (u_plant_amp * anchor);
             wp.y += cos(u_time * (u_wind_speed * 1.05) + wp.y * 1.6) * (u_plant_amp * 0.8 * anchor);
         }
@@ -169,6 +171,7 @@ out float v_view_depth;
 void main() {
     vec4 wp4 = u_model * vec4(in_pos, 1.0);
     vec3 wp = wp4.xyz;
+    vec3 wn = normalize(u_nrm_mat * in_nrm);
     if (u_wind_enabled == 1) {
         int k = int(in_kind + 0.5);
         if (k == 1) {
@@ -176,7 +179,7 @@ void main() {
             wp.y += cos(u_time * u_wind_speed * 0.83 + wp.y * 1.5 + wp.z * 1.2) * (u_foliage_amp * 0.7);
             wp.z += sin(u_time * u_wind_speed * 1.17 + wp.x + wp.y) * (u_foliage_amp * 0.35);
         } else if (k == 2) {
-            float anchor = clamp(wp.z - floor(wp.z + 0.0001), 0.0, 1.0);
+            float anchor = (abs(wn.z) > 0.5) ? (wn.z > 0.0 ? 1.0 : 0.0) : clamp(in_uv.y, 0.0, 1.0);
             wp.x += sin(u_time * (u_wind_speed * 1.25) + wp.x * 1.8 + wp.y * 1.3) * (u_plant_amp * anchor);
             wp.y += cos(u_time * (u_wind_speed * 1.05) + wp.y * 1.6) * (u_plant_amp * 0.8 * anchor);
         } else if (k == 3) {
@@ -187,7 +190,7 @@ void main() {
     }
     vec4 vp = u_view * vec4(wp, 1.0);
     v_world_pos = wp;
-    v_world_nrm = normalize(u_nrm_mat * in_nrm);
+    v_world_nrm = wn;
     v_uv = in_uv;
     v_view_depth = -vp.z;
     gl_Position = u_proj * vp;
@@ -507,22 +510,46 @@ def _nrm_mat3_bytes(m: np.ndarray) -> bytes:
     return np.ascontiguousarray(nm.T, dtype=np.float32).tobytes()
 
 
+def _u_set(prog, name: str, val):
+    """Set uniform value if the GLSL compiler kept the uniform active."""
+    if name in prog:
+        prog[name].value = val
+
+
+def _u_write(prog, name: str, data: bytes):
+    """Write raw matrix/buffer uniform if active in the compiled GLSL program."""
+    if name in prog:
+        prog[name].write(data)
+
+
 def _create_headless_context() -> moderngl.Context:
     for kwargs in ({"standalone": True, "backend": "egl"}, {"standalone": True}):
         try:
             ctx = moderngl.create_context(**kwargs)
+            renderer = ctx.info.get("GL_RENDERER", "?")
             print(
-                f"GPU_GL: {ctx.info.get('GL_RENDERER', '?')} | "
+                f"GPU_GL: {renderer} | "
                 f"{ctx.info.get('GL_VENDOR', '?')} | "
                 f"{ctx.info.get('GL_VERSION', '?')}",
                 flush=True,
             )
+            if any(sw in renderer.lower() for sw in ("llvmpipe", "softpipe", "lavapipe")):
+                print(
+                    "[WARNING] Software CPU OpenGL detected instead of hardware GPU!\n"
+                    "On Google Colab, install the NVIDIA EGL ICD before running gpu_render.py:\n"
+                    "  mkdir -p /usr/share/glvnd/egl_vendor.d && "
+                    "echo '{\"file_format_version\":\"1.0.0\",\"ICD\":{\"library_path\":\"libEGL_nvidia.so.0\"}}' "
+                    "> /usr/share/glvnd/egl_vendor.d/10_nvidia.json\n"
+                    "  V=$(nvidia-smi --query-gpu=driver_version --format=csv,noheader | head -n1 | cut -d. -f1) "
+                    "&& apt-get -qq install -y libnvidia-gl-$V",
+                    flush=True,
+                )
             return ctx
         except Exception:
             continue
     raise RuntimeError(
-        "Gagal membuat context OpenGL headless (EGL maupun default). "
-        "Pastikan GPU/driver aktif di runtime."
+        "Failed to create a headless OpenGL context (EGL or default). "
+        "Ensure a GPU/driver or EGL runtime is active."
     )
 
 
@@ -536,15 +563,17 @@ def _detect_encoder(requested: str) -> str:
         capture_output=True, text=True, check=False,
     )
     if "h264_nvenc" in proc.stdout:
-        # Smoke-probe whether NVENC actually initializes on this GPU/container
+        # Smoke-probe at >=256x256 (NVENC rejects tiny frames like 64x64)
         probe = subprocess.run(
             ["ffmpeg", "-hide_banner", "-loglevel", "error",
-             "-f", "lavfi", "-i", "color=c=black:s=64x64:d=0.1",
+             "-f", "lavfi", "-i", "color=c=black:s=256x256:d=0.1",
              "-c:v", "h264_nvenc", "-f", "null", "-"],
             capture_output=True, text=True, check=False,
         )
         if probe.returncode == 0:
+            print("GPU_ENC: h264_nvenc (hardware NVENC active)", flush=True)
             return "h264_nvenc"
+        print(f"[warn] h264_nvenc probe failed, falling back to libx264: {probe.stderr.strip()}", flush=True)
     return "libx264"
 
 
@@ -566,6 +595,7 @@ class GPUEngine:
         self.tris = d["tris"].astype(np.int64)
         self.tri_uv = d["tri_uv"].astype(np.float32)
         self.tri_mat = d["tri_mat"].astype(np.int64)
+        self.tri_tex = self.tri_mat
         self.tri_obj = d["tri_obj"].astype(np.int64)
         self.obj_range = d["obj_range"].astype(np.int64)
         self.mats = d["obj_mats"].astype(np.float32)
@@ -858,7 +888,7 @@ class GPUEngine:
                 self.prog_scene, [(vbo, "3f 3f 2f 1f", "in_pos", "in_nrm", "in_uv", "in_kind")]
             )
             vao_shadow = self.ctx.vertex_array(
-                self.prog_shadow, [(vbo, "3f 12x 2f 1f", "in_pos", "in_uv", "in_kind")]
+                self.prog_shadow, [(vbo, "3f 3f 2f 1f", "in_pos", "in_nrm", "in_uv", "in_kind")]
             )
             batches.append((mid, vao_scene, vao_shadow, vbo))
         return batches
@@ -974,13 +1004,12 @@ class GPUEngine:
         self.ident3_bytes = _nrm_mat3_bytes(np.eye(4, dtype=np.float32))
 
     def _set_wind_uniforms(self, prog, t_sec: float):
-        prog["u_wind_enabled"].value = 1 if (self.use_shader and self.wind_enabled) else 0
-        prog["u_time"].value = float(t_sec)
-        prog["u_wind_speed"].value = self.wind_speed
-        prog["u_foliage_amp"].value = self.wind_foliage_amp
-        prog["u_plant_amp"].value = self.wind_plant_amp
-        if "u_water_amp" in prog:
-            prog["u_water_amp"].value = self.wind_water_amp
+        _u_set(prog, "u_wind_enabled", 1 if (self.use_shader and self.wind_enabled) else 0)
+        _u_set(prog, "u_time", float(t_sec))
+        _u_set(prog, "u_wind_speed", self.wind_speed)
+        _u_set(prog, "u_foliage_amp", self.wind_foliage_amp)
+        _u_set(prog, "u_plant_amp", self.wind_plant_amp)
+        _u_set(prog, "u_water_amp", self.wind_water_amp)
 
     def _bake_static_shadow(self):
         self.shadow_static_fbo.use()
@@ -990,24 +1019,24 @@ class GPUEngine:
         self.ctx.disable(moderngl.CULL_FACE)
         self.ctx.depth_mask = True
         self.ctx.clear(depth=1.0)
-        self.prog_shadow["u_light_vp"].write(self.light_vp_bytes)
-        self.prog_shadow["u_model"].write(self.ident_bytes)
-        self.prog_shadow["u_wind_enabled"].value = 0
-        self.prog_shadow["u_tex"].value = 0
+        _u_write(self.prog_shadow, "u_light_vp", self.light_vp_bytes)
+        _u_write(self.prog_shadow, "u_model", self.ident_bytes)
+        _u_set(self.prog_shadow, "u_wind_enabled", 0)
+        _u_set(self.prog_shadow, "u_tex", 0)
         for mid, _vao_s, vao_sh, _vbo in self.static_shadow:
             self.textures[mid].use(0)
-            self.prog_shadow["u_alpha_mode"].value = int(self.tex_mode[mid])
+            _u_set(self.prog_shadow, "u_alpha_mode", int(self.tex_mode[mid]))
             vao_sh.render()
         self.ctx.finish()
 
     def _set_sky_uniforms(self, prog):
-        prog["u_sky_zenith"].value = tuple(float(x) for x in self.sh_zenith)
-        prog["u_sky_horizon"].value = tuple(float(x) for x in self.sh_horizon)
-        prog["u_sun_glow"].value = tuple(float(x) for x in self.sh_sun_glow)
-        prog["u_glow_pow"].value = self.sh_glow_pow
-        prog["u_glow_int"].value = self.sh_glow_int
-        prog["u_sun_disc"].value = self.sh_sun_disc
-        prog["u_to_sun"].value = tuple(float(x) for x in self.to_sun)
+        _u_set(prog, "u_sky_zenith", tuple(float(x) for x in self.sh_zenith))
+        _u_set(prog, "u_sky_horizon", tuple(float(x) for x in self.sh_horizon))
+        _u_set(prog, "u_sun_glow", tuple(float(x) for x in self.sh_sun_glow))
+        _u_set(prog, "u_glow_pow", self.sh_glow_pow)
+        _u_set(prog, "u_glow_int", self.sh_glow_int)
+        _u_set(prog, "u_sun_disc", self.sh_sun_disc)
+        _u_set(prog, "u_to_sun", tuple(float(x) for x in self.to_sun))
 
     def render_frame_bytes(self, frame_no: int) -> bytes:
         W, H = self.resx, self.resy
@@ -1030,17 +1059,17 @@ class GPUEngine:
             self.ctx.disable(moderngl.BLEND)
             self.ctx.disable(moderngl.CULL_FACE)
             self.ctx.depth_mask = True
-            self.prog_shadow["u_light_vp"].write(self.light_vp_bytes)
+            _u_write(self.prog_shadow, "u_light_vp", self.light_vp_bytes)
             self._set_wind_uniforms(self.prog_shadow, t_sec)
-            self.prog_shadow["u_tex"].value = 0
+            _u_set(self.prog_shadow, "u_tex", 0)
             for oi, batches in self.dyn_opaque:
                 m = m_all[oi]
                 if float(m[2, 3]) < -5.0:  # skip parked-underground props
                     continue
-                self.prog_shadow["u_model"].write(_mat4_bytes(m))
+                _u_write(self.prog_shadow, "u_model", _mat4_bytes(m))
                 for mid, _vao_s, vao_sh, _vbo in batches:
                     self.textures[mid].use(0)
-                    self.prog_shadow["u_alpha_mode"].value = int(self.tex_mode[mid])
+                    _u_set(self.prog_shadow, "u_alpha_mode", int(self.tex_mode[mid]))
                     vao_sh.render()
         self.prof["shadow"] = self.prof.get("shadow", 0.0) + (time.perf_counter() - t0)
 
@@ -1061,11 +1090,11 @@ class GPUEngine:
         self.ctx.disable(moderngl.DEPTH_TEST)
         self.ctx.disable(moderngl.BLEND)
         self.ctx.depth_mask = False
-        self.prog_sky["u_cam_rot"].write(np.ascontiguousarray(crot.T, dtype=np.float32).tobytes())
-        self.prog_sky["u_tan_half"].value = math.tan(self.fov_y * 0.5)
-        self.prog_sky["u_aspect"].value = W / H
-        self.prog_sky["u_use_shader"].value = 1 if self.use_shader else 0
-        self.prog_sky["u_flat_sky"].value = tuple(float(x) for x in self.sky[fi])
+        _u_write(self.prog_sky, "u_cam_rot", np.ascontiguousarray(crot.T, dtype=np.float32).tobytes())
+        _u_set(self.prog_sky, "u_tan_half", math.tan(self.fov_y * 0.5))
+        _u_set(self.prog_sky, "u_aspect", W / H)
+        _u_set(self.prog_sky, "u_use_shader", 1 if self.use_shader else 0)
+        _u_set(self.prog_sky, "u_flat_sky", tuple(float(x) for x in self.sky[fi]))
         self._set_sky_uniforms(self.prog_sky)
         self.vao_sky.render(moderngl.TRIANGLE_STRIP)
 
@@ -1074,53 +1103,53 @@ class GPUEngine:
         eff_amb = self.amb[fi] * self.sh_amb_boost if self.use_shader else self.amb[fi]
 
         p = self.prog_scene
-        p["u_view"].write(_mat4_bytes(view))
-        p["u_proj"].write(_mat4_bytes(self.proj_mat))
-        p["u_light_vp"].write(self.light_vp_bytes)
-        p["u_tex"].value = 0
-        p["u_shadow_tex"].value = 1
+        _u_write(p, "u_view", _mat4_bytes(view))
+        _u_write(p, "u_proj", _mat4_bytes(self.proj_mat))
+        _u_write(p, "u_light_vp", self.light_vp_bytes)
+        _u_set(p, "u_tex", 0)
+        _u_set(p, "u_shadow_tex", 1)
         self.shadow_depth.use(1)
-        p["u_use_shader"].value = 1 if self.use_shader else 0
-        p["u_use_shadow"].value = 1 if self.use_shadow else 0
-        p["u_shadow_texel"].value = 1.0 / self.shadow_size
-        p["u_shadow_bias"].value = 0.0018
-        p["u_cam_pos"].value = tuple(float(x) for x in cpos)
-        p["u_to_fill"].value = tuple(float(x) for x in self.to_fill)
-        p["u_sun_col"].value = tuple(float(x) for x in eff_sun_col)
-        p["u_fill_col"].value = tuple(float(x) for x in self.fill_col)
-        p["u_amb"].value = tuple(float(x) for x in eff_amb)
-        p["u_sun_energy"].value = float(self.sun_e[fi])
-        p["u_fill_energy"].value = float(self.fill_e[fi])
-        p["u_shadow_tint"].value = tuple(float(x) for x in self.sh_shadow_tint)
-        p["u_hemi_sky_boost"].value = self.sh_hemi_boost
-        p["u_em_boost"].value = self.sh_em_boost
-        p["u_em_tint"].value = tuple(float(x) for x in self.sh_em_tint)
-        p["u_water_tint"].value = tuple(float(x) for x in self.wat_tint)
-        p["u_water_alpha"].value = self.wat_alpha
-        p["u_wat_fres_pow"].value = self.wat_fres_pow
-        p["u_wat_fres_str"].value = self.wat_fres_str
-        p["u_wat_spec_str"].value = self.wat_spec_str
-        p["u_wat_spec_pow"].value = self.wat_spec_pow
-        p["u_wat_rip_scale"].value = self.wat_rip_scale
-        p["u_wat_rip_speed"].value = self.wat_rip_speed
-        p["u_wat_rip_str"].value = self.wat_rip_str
-        p["u_car_reflectivity"].value = self.car_reflectivity
-        p["u_car_fresnel_pow"].value = self.car_fresnel_pow
-        p["u_car_spec_str"].value = self.car_spec_str
-        p["u_car_spec_pow"].value = self.car_spec_pow
-        p["u_car_clearcoat_tint"].value = tuple(float(x) for x in self.car_clearcoat_tint)
-        p["u_fog_start"].value = self.fog_start
-        p["u_fog_span"].value = self.fog_span
-        p["u_fog_density"].value = self.fog_density
+        _u_set(p, "u_use_shader", 1 if self.use_shader else 0)
+        _u_set(p, "u_use_shadow", 1 if self.use_shadow else 0)
+        _u_set(p, "u_shadow_texel", 1.0 / self.shadow_size)
+        _u_set(p, "u_shadow_bias", 0.0018)
+        _u_set(p, "u_cam_pos", tuple(float(x) for x in cpos))
+        _u_set(p, "u_to_fill", tuple(float(x) for x in self.to_fill))
+        _u_set(p, "u_sun_col", tuple(float(x) for x in eff_sun_col))
+        _u_set(p, "u_fill_col", tuple(float(x) for x in self.fill_col))
+        _u_set(p, "u_amb", tuple(float(x) for x in eff_amb))
+        _u_set(p, "u_sun_energy", float(self.sun_e[fi]))
+        _u_set(p, "u_fill_energy", float(self.fill_e[fi]))
+        _u_set(p, "u_shadow_tint", tuple(float(x) for x in self.sh_shadow_tint))
+        _u_set(p, "u_hemi_sky_boost", self.sh_hemi_boost)
+        _u_set(p, "u_em_boost", self.sh_em_boost)
+        _u_set(p, "u_em_tint", tuple(float(x) for x in self.sh_em_tint))
+        _u_set(p, "u_water_tint", tuple(float(x) for x in self.wat_tint))
+        _u_set(p, "u_water_alpha", self.wat_alpha)
+        _u_set(p, "u_wat_fres_pow", self.wat_fres_pow)
+        _u_set(p, "u_wat_fres_str", self.wat_fres_str)
+        _u_set(p, "u_wat_spec_str", self.wat_spec_str)
+        _u_set(p, "u_wat_spec_pow", self.wat_spec_pow)
+        _u_set(p, "u_wat_rip_scale", self.wat_rip_scale)
+        _u_set(p, "u_wat_rip_speed", self.wat_rip_speed)
+        _u_set(p, "u_wat_rip_str", self.wat_rip_str)
+        _u_set(p, "u_car_reflectivity", self.car_reflectivity)
+        _u_set(p, "u_car_fresnel_pow", self.car_fresnel_pow)
+        _u_set(p, "u_car_spec_str", self.car_spec_str)
+        _u_set(p, "u_car_spec_pow", self.car_spec_pow)
+        _u_set(p, "u_car_clearcoat_tint", tuple(float(x) for x in self.car_clearcoat_tint))
+        _u_set(p, "u_fog_start", self.fog_start)
+        _u_set(p, "u_fog_span", self.fog_span)
+        _u_set(p, "u_fog_density", self.fog_density)
         self._set_sky_uniforms(p)
         self._set_wind_uniforms(p, t_sec)
 
         def draw_batches(batches):
             for mid, vao_sc, _vao_sh, _vbo in batches:
                 self.textures[mid].use(0)
-                p["u_alpha_mode"].value = int(self.tex_mode[mid])
-                p["u_tex_kind"].value = int(self.tex_kind[mid])
-                p["u_emission"].value = tuple(float(x) for x in self.emission[mid])
+                _u_set(p, "u_alpha_mode", int(self.tex_mode[mid]))
+                _u_set(p, "u_tex_kind", int(self.tex_kind[mid]))
+                _u_set(p, "u_emission", tuple(float(x) for x in self.emission[mid]))
                 vao_sc.render()
 
         # 2b. Opaque & Cutout pass
@@ -1194,9 +1223,9 @@ class GPUEngine:
             self.bloom_fbo_a.use()
             self.ctx.viewport = (0, 0, self.bw, self.bh)
             self.hdr_tex.use(0)
-            self.prog_bloom_ex["u_hdr_tex"].value = 0
-            self.prog_bloom_ex["u_thresh"].value = self.bloom_thresh
-            self.prog_bloom_ex["u_texel_size"].value = (1.0 / self.bw, 1.0 / self.bh)
+            _u_set(self.prog_bloom_ex, "u_hdr_tex", 0)
+            _u_set(self.prog_bloom_ex, "u_thresh", self.bloom_thresh)
+            _u_set(self.prog_bloom_ex, "u_texel_size", (1.0 / self.bw, 1.0 / self.bh))
             self.vao_bloom_ex.render(moderngl.TRIANGLE_STRIP)
 
             passes = max(1, (self.bloom_rad + 2) // 4)
@@ -1204,28 +1233,28 @@ class GPUEngine:
                 scale = 1.0 + step_i * 0.65
                 self.bloom_fbo_b.use()
                 self.bloom_tex_a.use(0)
-                self.prog_blur["u_tex"].value = 0
-                self.prog_blur["u_step"].value = (scale / self.bw, 0.0)
+                _u_set(self.prog_blur, "u_tex", 0)
+                _u_set(self.prog_blur, "u_step", (scale / self.bw, 0.0))
                 self.vao_blur.render(moderngl.TRIANGLE_STRIP)
 
                 self.bloom_fbo_a.use()
                 self.bloom_tex_b.use(0)
-                self.prog_blur["u_step"].value = (0.0, scale / self.bh)
+                _u_set(self.prog_blur, "u_step", (0.0, scale / self.bh))
                 self.vao_blur.render(moderngl.TRIANGLE_STRIP)
 
         self.out_fbo.use()
         self.ctx.viewport = (0, 0, W, H)
         self.hdr_tex.use(0)
         self.bloom_tex_a.use(1)
-        self.prog_post["u_hdr_tex"].value = 0
-        self.prog_post["u_bloom_tex"].value = 1
-        self.prog_post["u_use_shader"].value = 1 if self.use_shader else 0
-        self.prog_post["u_bloom_str"].value = self.bloom_str
-        self.prog_post["u_exposure"].value = self.exposure
-        self.prog_post["u_saturation"].value = self.saturation
-        self.prog_post["u_contrast"].value = self.contrast
-        self.prog_post["u_use_aces"].value = 1 if self.use_aces else 0
-        self.prog_post["u_vignette"].value = self.vignette
+        _u_set(self.prog_post, "u_hdr_tex", 0)
+        _u_set(self.prog_post, "u_bloom_tex", 1)
+        _u_set(self.prog_post, "u_use_shader", 1 if self.use_shader else 0)
+        _u_set(self.prog_post, "u_bloom_str", self.bloom_str)
+        _u_set(self.prog_post, "u_exposure", self.exposure)
+        _u_set(self.prog_post, "u_saturation", self.saturation)
+        _u_set(self.prog_post, "u_contrast", self.contrast)
+        _u_set(self.prog_post, "u_use_aces", 1 if self.use_aces else 0)
+        _u_set(self.prog_post, "u_vignette", self.vignette)
         self.vao_post.render(moderngl.TRIANGLE_STRIP)
 
         raw = self.out_fbo.read(components=3, alignment=1)
