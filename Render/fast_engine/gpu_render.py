@@ -2,12 +2,11 @@
 """gpu_render.py — Headless GPU rasterizer (ModernGL + 4x MSAA + h264_nvenc)
 untuk Studio 3D Minecraft.
 
-Membaca format dump .npz yang sama persis dengan fast_render.py (hasil dari
-dump_scene.py, extract_dump.py, atau dump_mclaren.py), lalu merender seluruh
-pipeline di GPU (shadow map 3x3 PCF, waving foliage/water, car paint clearcoat
-reflection, Fresnel sky/water reflection + ripples, atmospheric fog, Gaussian
-bloom, ACES tone mapping, 4x MSAA native 1080p) dan meng-encode langsung ke
-MP4 lewat ffmpeg `h264_nvenc` (auto-fallback `libx264` jika NVENC tidak ada).
+Membaca format dump `.npz` (hasil dari `dump_scene.py` atau `extract_dump.py`),
+lalu merender seluruh pipeline di GPU (shadow map 3x3 PCF, waving foliage/water,
+car paint clearcoat reflection, Fresnel sky/water reflection + ripples, atmospheric
+fog, Gaussian bloom, ACES tone mapping, 4x MSAA native 1080p) dan meng-encode
+langsung ke MP4 lewat ffmpeg `h264_nvenc` (auto-fallback `libx264` jika NVENC tidak ada).
 
 Contoh pakai (Google Colab T4):
   !pip install -q moderngl numpy pillow

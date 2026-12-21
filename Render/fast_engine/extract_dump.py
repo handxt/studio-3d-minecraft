@@ -1,5 +1,4 @@
-# extract_dump.py — ONE-TIME dump of the studio_render_pkg scene for
-# fast_render.py. No rendering happens here; this only records static
+# extract_dump.py — ONE-TIME dump of a Blender scene.py for gpu_render.py.
 # geometry/materials plus per-frame object/camera matrices and lighting.
 #
 # Run inside Blender (4.2 in Colab, or any recent local Blender):

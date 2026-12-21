@@ -1,11 +1,9 @@
-# Render (`Render/fast_engine/`)
+# Render (`Render/fast_engine/gpu_render.py`)
 
-Semua rendering menggunakan **`Render/fast_engine/`** dengan 2 backend yang membaca
-**`dump.npz` yang sama**:
-- **`gpu_render.py` (GPU T4 / Colab)**: ModernGL OpenGL headless (EGL), **4× MSAA native 1080p**,
-  shadow map 3×3 PCF, pantulan cat mobil (`car_paint`), air Fresnel + ombak prosedural,
-  kabut, Gaussian bloom, ACES tone mapping, dan encode **`h264_nvenc`**.
-- **`fast_render.py` (CPU fallback)**: custom rasterizer numba CPU-only (dipakai jika tidak ada GPU OpenGL).
+Semua rendering menggunakan **`gpu_render.py`** (ModernGL OpenGL headless EGL,
+**4× MSAA native 1080p**, shadow map 3×3 PCF, pantulan cat mobil `car_paint`,
+air Fresnel + ombak prosedural, kabut, Gaussian bloom, ACES tone mapping, dan
+encode **`h264_nvenc`**). Teknik render CPU/Cycles lama sudah dihapus total.
 
 ## 1. Jalur `scene.json` (pure Python, tanpa Blender)
 
@@ -16,20 +14,18 @@ python Render\build_demo_scene.py   # -> Render/demo_scene.json
 # Konversi scene.json -> dump.npz (otomatis cari texture di Assets/Player/Skin & Assets/Block/Texture)
 python Render\fast_engine\dump_scene.py --scene Render\demo_scene.json --out dump.npz
 
-# Preview PNG beberapa frame (GPU 4x MSAA atau CPU fallback)
+# Preview PNG beberapa frame (4x MSAA 1080p)
 python Render\fast_engine\gpu_render.py --dump dump.npz --time sunset --shader complementary --only 1,150,240 --preview-dir Output\frames --resx 1920 --resy 1080 --msaa 4
 
-# Render full ke MP4 (h264_nvenc di T4, atau auto-fallback libx264)
+# Render full ke MP4 (h264_nvenc di Colab T4)
 # --time:   dawn | morning | noon | afternoon | sunset | dusk | night | midnight
 # --shader: complementary | vanilla_plus | bsl_warm | night_lantern | none
 python Render\fast_engine\gpu_render.py --dump dump.npz --time afternoon --shader complementary --out Output\renders\demo.mp4 --resx 1920 --resy 1080 --fps 60 --msaa 4
 ```
 
-Untuk CPU-only tanpa OpenGL/GPU, ganti `gpu_render.py` dengan `fast_render.py` (tanpa flag `--msaa`/`--codec`).
-
 ## 2. Jalur `scene.py` (script Python Blender)
 
-Blender hanya dipakai **sekali** untuk dump geometry + transform (`extract_dump.py`, tanpa render), lalu `gpu_render.py` (atau `fast_render.py`) merender semua frame. Panduan lengkap Colab + format `dump.npz` ada di [`Render/fast_engine/README_COLAB.md`](../Render/fast_engine/README_COLAB.md).
+Blender hanya dipakai **sekali** untuk dump geometry + transform (`extract_dump.py`, tanpa render), lalu `gpu_render.py` merender semua frame. Panduan lengkap Colab + format `dump.npz` ada di [`Render/fast_engine/README_COLAB.md`](../Render/fast_engine/README_COLAB.md).
 
 ## Gotcha Render (jangan diulang)
 

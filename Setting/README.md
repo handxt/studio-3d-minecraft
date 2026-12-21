@@ -10,8 +10,8 @@ aset, atau pipeline render.
 |---|---|
 | [`Setting/README.md`](README.md) | Peta repo, aturan baca hemat konteks, alur kerja & SOP AI |
 | [`Setting/Assets.md`](Assets.md) | Struktur `Assets/`, beda `Item` vs `Block`, regenerasi & lisensi |
-| [`Setting/Scene.md`](Scene.md) | Format `scene.json` v1/v2, konvensi kamera, gerakan, shader |
-| [`Setting/Render.md`](Render.md) | Pipeline `Render/fast_engine/` (`dump_scene`, `extract_dump`, `fast_render`) & gotcha |
+| [`Setting/Scene.md`](Scene.md) | Format `scene.json` v1/v2, konvensi kamera, gerakan, shader, time |
+| [`Setting/Render.md`](Render.md) | Pipeline GPU `Render/fast_engine/gpu_render.py` & gotcha |
 
 ## Peta repo
 
@@ -32,7 +32,7 @@ aset, atau pipeline render.
 /Camera/              preset & konvensi kamera (demo_track.json)
 /Shader/              preset shader Java-style (complementary, vanilla_plus, bsl_warm, night_lantern)
 /Time/                preset waktu siang/sore/senja/malam (dawn, morning, noon, afternoon, sunset, dusk, night, midnight)
-/Render/              build_demo_scene.py + fast_engine/ (dump_scene, extract_dump, fast_render)
+/Render/              build_demo_scene.py + fast_engine/ (dump_scene, extract_dump, gpu_render)
 /Output/              hasil render MP4, frame PNG, scene export (gitignored)
 ```
 
@@ -58,8 +58,7 @@ repo atau `Assets/`** — itu memboroskan token. Urutan bacanya:
    - Dari `scene.json`: `python Render/fast_engine/dump_scene.py --scene <scene.json> --out dump.npz`
    - Dari `scene.py` (Blender script): `blender -b --python Render/fast_engine/extract_dump.py -- --scene scene.py --out dump.npz`
 3. **Preview visual dulu** (wajib cek PNG sebelum render full):
-   `python Render/fast_engine/gpu_render.py --dump dump.npz --time afternoon --shader complementary --only 1,150,240 --preview-dir Output/frames --resx 1920 --resy 1080`
-4. **Render full ke MP4**:
-   - **GPU T4 / Colab (4× MSAA + `h264_nvenc`)**: `python Render/fast_engine/gpu_render.py --dump dump.npz --time afternoon --shader complementary --out Output/renders/<nama>.mp4 --resx 1920 --resy 1080 --fps 60`
-   - **CPU fallback**: ganti `gpu_render.py` dengan `fast_render.py`.
+   `python Render/fast_engine/gpu_render.py --dump dump.npz --time afternoon --shader complementary --only 1,150,240 --preview-dir Output/frames --resx 1920 --resy 1080 --msaa 4`
+4. **Render full ke MP4 (GPU T4, 4× MSAA + `h264_nvenc`)**:
+   `python Render/fast_engine/gpu_render.py --dump dump.npz --time afternoon --shader complementary --out Output/renders/<nama>.mp4 --resx 1920 --resy 1080 --fps 60 --msaa 4`
 5. **Simpan hasil**: MP4 final di `Output/renders/`, frame PNG di `Output/frames/`.

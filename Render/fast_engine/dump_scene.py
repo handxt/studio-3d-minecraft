@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """
-dump_scene.py — konversi scene.json (v1/v2) langsung ke dump.npz buat fast_render.py.
+dump_scene.py — konversi scene.json (v1/v2) langsung ke dump.npz buat gpu_render.py.
 
 Tanpa Blender sama sekali (pure Python + numpy + Pillow): membaca scene.json
 dan folder textures/ (atau otomatis cari di Assets/ kalau dijalankan di repo),
@@ -8,7 +8,7 @@ lalu menghasilkan dump.npz yang sama persis formatnya dengan extract_dump.py.
 
 Contoh pakai:
   python Render/fast_engine/dump_scene.py --scene Render/demo_scene.json --out dump.npz
-  python Render/fast_engine/fast_render.py --dump dump.npz --out Output/renders/demo.mp4 --resx 1280 --resy 720
+  python Render/fast_engine/gpu_render.py --dump dump.npz --out Output/renders/demo.mp4 --resx 1920 --resy 1080 --fps 60 --msaa 4
 """
 
 import argparse

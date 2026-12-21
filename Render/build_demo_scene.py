@@ -12,9 +12,9 @@ Cerita:
   10-12s Diam di depan pintu, kamera pelan maju nutup.
 
 Jalanin:  python Render/build_demo_scene.py   ->  Render/demo_scene.json
-Lalu render pakai fast_engine:
+Lalu render pakai gpu_render.py:
   python Render/fast_engine/dump_scene.py --scene Render/demo_scene.json --out dump.npz
-  python Render/fast_engine/fast_render.py --dump dump.npz --out Output/renders/demo.mp4 --resx 1280 --resy 720
+  python Render/fast_engine/gpu_render.py --dump dump.npz --shader complementary --out Output/renders/demo.mp4 --resx 1920 --resy 1080 --fps 60 --msaa 4
 
 Koordinat three.js: x kanan, y atas, z ke arah kamera (selatan).
 Blok 1x1x1, position = titik tengah blok.

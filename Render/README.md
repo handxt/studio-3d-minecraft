@@ -1,10 +1,8 @@
 # Render (`fast_engine`)
 
-Alur: **Author `scene.json` (atau `scene.py`) → Dump (`dump.npz`) → `gpu_render.py` / `fast_render.py` → MP4**
+Alur: **Author `scene.json` (atau `scene.py`) → Dump (`dump.npz`) → `gpu_render.py` → MP4**
 
-Semua rendering pakai `Render/fast_engine/`:
-- **`gpu_render.py` (GPU T4 / Colab)**: ModernGL OpenGL headless + **4× MSAA native 1080p** + encode **`h264_nvenc`**.
-- **`fast_render.py` (CPU fallback)**: custom numba rasterizer jika tanpa GPU OpenGL.
+Semua rendering memakai **`Render/fast_engine/gpu_render.py`** (ModernGL OpenGL headless + **4× MSAA native 1080p** + encode **`h264_nvenc`**). Teknik CPU/Cycles lama sudah dihapus total dari repo.
 
 ## 1. Dari `scene.json` (demo / authoring JSON)
 
@@ -15,18 +13,18 @@ python Render\build_demo_scene.py   # -> Render/demo_scene.json
 # Konversi scene.json -> dump.npz (tanpa Blender)
 python Render\fast_engine\dump_scene.py --scene Render\demo_scene.json --out dump.npz
 
-# Render via GPU (Colab T4: 4x MSAA 1080p60 + NVENC)
-python Render\fast_engine\gpu_render.py --dump dump.npz --time afternoon --shader complementary --resx 1920 --resy 1080 --fps 60 --msaa 4 --out Output\renders\demo.mp4
+# Preview PNG beberapa frame (4x MSAA 1080p)
+python Render\fast_engine\gpu_render.py --dump dump.npz --time afternoon --shader complementary --only 1,150,240 --preview-dir Output\frames --resx 1920 --resy 1080 --msaa 4
 
-# Atau render via CPU fallback
-python Render\fast_engine\fast_render.py --dump dump.npz --shader complementary --out Output\renders\demo.mp4 --resx 1280 --resy 720 --fps 24
+# Render full 1080p60 ke MP4 (h264_nvenc di Colab T4)
+python Render\fast_engine\gpu_render.py --dump dump.npz --time afternoon --shader complementary --resx 1920 --resy 1080 --fps 60 --msaa 4 --out Output\renders\demo.mp4
 ```
 
 ## 2. Dari `scene.py` (script Python Blender)
 
 Pakai `Render/fast_engine/extract_dump.py` (Blender hanya dipakai
 sekali untuk dump geometry + transform ke `dump.npz`, tanpa render)
-lalu `gpu_render.py` (atau `fast_render.py`) — panduan lengkap di
+lalu `gpu_render.py` — panduan lengkap di
 [`fast_engine/README_COLAB.md`](fast_engine/README_COLAB.md).
 
 ## Isi folder
@@ -35,6 +33,5 @@ lalu `gpu_render.py` (atau `fast_render.py`) — panduan lengkap di
 - `fast_engine/dump_scene.py` — dump `scene.json` → `dump.npz` (pure Python + numpy + Pillow)
 - `fast_engine/extract_dump.py` — dump `scene.py` Blender → `dump.npz`
 - `fast_engine/gpu_render.py` — GPU renderer ModernGL (4× MSAA, GLSL shaders, `h264_nvenc`)
-- `fast_engine/fast_render.py` — CPU fallback rasterizer numba + pipe raw video ke ffmpeg
 - `fast_engine/shader_loader.py` — loader `Shader/*.json` & `Time/*.json`
-- `fast_engine/README_COLAB.md` — panduan lengkap Colab + format dump + arsitektur GPU/CPU
+- `fast_engine/README_COLAB.md` — panduan lengkap Colab + format dump

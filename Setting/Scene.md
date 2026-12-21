@@ -22,7 +22,7 @@
 - `camera_track`: `[{"frame": 1, "position": [...], "target": [...]}]`
 - `objects[]`: `{"type": "block", "material": "...", "position": [x,y,z], "scale": [sx,sy,sz], "keys": [{"frame": ..., "position": [...], "scale": [...]}]}`
   - `scale: [0.001, 0.001, 0.001]` dipakai untuk menyembunyikan blok yang hancur/hilang.
-- Material spesial yang dikenali `dump_scene.py` + `gpu_render.py` / `fast_render.py`:
+- Material spesial yang dikenali `dump_scene.py` + `gpu_render.py`:
   - `grass_block` (`grass_block_top` tint hijau + `grass_block_side` + `dirt`)
   - `oak_log` (`oak_log_top` + `oak_log`)
   - `glowstone`, `sea_lantern`, `shroomlight`, `lantern`, `soul_lantern`, `lava` (emission + bloom)
@@ -48,4 +48,4 @@ Preset waktu siang/sore/senja/malam siap pakai ada di `Time/` (`dawn.json`, `mor
 
 ## Shader (`Shader/`)
 
-Preset shader Java-style siap pakai ada di `Shader/` (`complementary.json`, `vanilla_plus.json`, `bsl_warm.json`, `night_lantern.json`). AI cukup pakai preset tersebut lewat `"shader"` di `scene.json` atau `--shader <nama>` di `gpu_render.py` / `fast_render.py` tanpa membuat shader baru. Detail efek ada di [`Shader/README.md`](../Shader/README.md).
+Preset shader Java-style siap pakai ada di `Shader/` (`complementary.json`, `vanilla_plus.json`, `bsl_warm.json`, `night_lantern.json`). AI cukup pakai preset tersebut lewat `"shader"` di `scene.json` atau `--shader <nama>` di `gpu_render.py` tanpa membuat shader baru. Detail efek ada di [`Shader/README.md`](../Shader/README.md).

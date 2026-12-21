@@ -2,7 +2,8 @@
 
 Studio buat bikin **video animasi gaya Minecraft**: atur scene
 (karakter, gerakan, kamera) lewat `scene.json` (atau script Blender
-`scene.py`), lalu render cepat pakai `Render/fast_engine/` sampai jadi MP4.
+`scene.py`), lalu render di GPU pakai `Render/fast_engine/gpu_render.py`
+(ModernGL headless, 4× MSAA 1080p60, `h264_nvenc`) sampai jadi MP4.
 
 > **Untuk AI / Agent: mulai baca dari [`Setting/README.md`](Setting/README.md)**
 > (daftar pustaka pusat) dan [`Assets/INDEX.md`](Assets/INDEX.md) sebelum
@@ -17,10 +18,10 @@ python Render\build_demo_scene.py
 # 2. Dump scene.json -> dump.npz (tanpa Blender)
 python Render\fast_engine\dump_scene.py --scene Render\demo_scene.json --out dump.npz
 
-# 3. Preview frame PNG (GPU 4x MSAA atau CPU fallback fast_render.py)
+# 3. Preview frame PNG (GPU 4x MSAA 1080p)
 python Render\fast_engine\gpu_render.py --dump dump.npz --time afternoon --shader complementary --only 1,150,240 --preview-dir Output\frames --resx 1920 --resy 1080 --msaa 4
 
-# 4. Render full MP4 (h264_nvenc di GPU T4, fallback libx264 / fast_render.py)
+# 4. Render full MP4 (h264_nvenc di GPU T4)
 python Render\fast_engine\gpu_render.py --dump dump.npz --time afternoon --shader complementary --out Output\renders\demo.mp4 --resx 1920 --resy 1080 --fps 60 --msaa 4
 ```
 
@@ -32,7 +33,7 @@ python Render\fast_engine\gpu_render.py --dump dump.npz --time afternoon --shade
 /Camera/                preset & konvensi kamera (demo_track.json)
 /Shader/                preset shader Java-style (complementary, bsl_warm, vanilla_plus, night_lantern)
 /Time/                  preset waktu siang/sore/senja/malam (dawn, morning, noon, afternoon, sunset, dusk, night, midnight)
-/Render/                build_demo_scene.py + fast_engine/ (dump_scene, extract_dump, gpu_render, fast_render)
+/Render/                build_demo_scene.py + fast_engine/ (dump_scene, extract_dump, gpu_render)
 /Output/                hasil render MP4, frame PNG, dan export scene.json (gitignored)
 ```
 
