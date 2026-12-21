@@ -17,11 +17,11 @@ python Render\build_demo_scene.py
 # 2. Dump scene.json -> dump.npz (tanpa Blender)
 python Render\fast_engine\dump_scene.py --scene Render\demo_scene.json --out dump.npz
 
-# 3. Preview frame PNG (bisa pilih --time dan --shader)
-python Render\fast_engine\fast_render.py --dump dump.npz --time afternoon --shader complementary --only 1,150,240 --preview-dir Output\frames --resx 1280 --resy 720
+# 3. Preview frame PNG (GPU 4x MSAA atau CPU fallback fast_render.py)
+python Render\fast_engine\gpu_render.py --dump dump.npz --time afternoon --shader complementary --only 1,150,240 --preview-dir Output\frames --resx 1920 --resy 1080 --msaa 4
 
-# 4. Render full MP4
-python Render\fast_engine\fast_render.py --dump dump.npz --time afternoon --shader complementary --out Output\renders\demo.mp4 --resx 1280 --resy 720 --fps 24
+# 4. Render full MP4 (h264_nvenc di GPU T4, fallback libx264 / fast_render.py)
+python Render\fast_engine\gpu_render.py --dump dump.npz --time afternoon --shader complementary --out Output\renders\demo.mp4 --resx 1920 --resy 1080 --fps 60 --msaa 4
 ```
 
 ## Struktur
@@ -32,7 +32,7 @@ python Render\fast_engine\fast_render.py --dump dump.npz --time afternoon --shad
 /Camera/                preset & konvensi kamera (demo_track.json)
 /Shader/                preset shader Java-style (complementary, bsl_warm, vanilla_plus, night_lantern)
 /Time/                  preset waktu siang/sore/senja/malam (dawn, morning, noon, afternoon, sunset, dusk, night, midnight)
-/Render/                build_demo_scene.py + fast_engine/ (dump_scene, extract_dump, fast_render)
+/Render/                build_demo_scene.py + fast_engine/ (dump_scene, extract_dump, gpu_render, fast_render)
 /Output/                hasil render MP4, frame PNG, dan export scene.json (gitignored)
 ```
 

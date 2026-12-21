@@ -2,7 +2,7 @@
 
 Preset konfigurasi **waktu & posisi matahari/bulan** siap pakai (`Time/*.json`).
 AI cukup pilih nama waktu lewat `"time"` di `scene.json` atau flag `--time <nama>` di
-`fast_render.py` — bisa digabungkan bebas dengan preset mana pun di `Shader/`.
+`gpu_render.py` / `fast_render.py` — bisa digabungkan bebas dengan preset mana pun di `Shader/`.
 
 ## Daftar Preset (`Time/*.json`)
 
@@ -28,9 +28,9 @@ AI cukup pilih nama waktu lewat `"time"` di `scene.json` atau flag `--time <nama
      "shader": "complementary"
    }
    ```
-2. **Via CLI `fast_render.py`** (bisa override kapan saja):
+2. **Via CLI (`gpu_render.py` GPU / `fast_render.py` CPU)** (bisa override kapan saja):
    ```powershell
-   python Render\fast_engine\fast_render.py --dump dump.npz --time sunset --shader complementary --out Output\renders\sunset.mp4
+   python Render\fast_engine\gpu_render.py --dump dump.npz --time sunset --shader complementary --out Output\renders\sunset.mp4
    ```
 
 ## Hubungan dengan `Assets/Sky/`

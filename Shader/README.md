@@ -1,8 +1,8 @@
 # Shader
 
-Preset shader siap pakai bergaya **shader Java Minecraft** untuk `Render/fast_engine/`.
+Preset shader siap pakai bergaya **shader Java Minecraft** untuk `Render/fast_engine/` (`gpu_render.py` & `fast_render.py`).
 AI tidak perlu menulis shader dari nol — tinggal pilih nama preset lewat field
-`"shader"` di `scene.json` atau flag `--shader <nama>` di `fast_render.py`.
+`"shader"` di `scene.json` atau flag `--shader <nama>` saat render.
 
 ## Preset tersedia (`Shader/*.json`)
 
@@ -19,8 +19,9 @@ AI tidak perlu menulis shader dari nol — tinggal pilih nama preset lewat field
 2. **Dynamic Lighting & Shadow Tint** (`lighting`): warm sun tint, cool shadow tint, hemisphere sky fill, dan boost emission (glowstone/lantern/lava).
 3. **Waving Foliage & Water** (`wind`): vertex daun (`*_leaves`), tanaman/rumput (`short_grass`, `tall_grass`, `fern`, bunga, tanaman panen), dan permukaan air bergerak halus mengikuti waktu.
 4. **Aesthetic Water** (`water`): air (`water`, `water_still`, `water_flow`) dirender semi-transparan dengan normal ombak prosedural (ripples), Fresnel sky reflection, dan specular sparkle matahari.
-5. **Atmospheric Distance Fog** (`atmosphere`): kabut jarak yang menyatu dengan warna horizon.
-6. **Post-Processing** (`post`): bloom untuk cahaya/emissive/kilau matahari, ACES filmic tone mapping, saturasi, kontras, dan vignette halus.
+5. **Car Paint Reflections** (`car_paint`, khusus `gpu_render.py`): clearcoat Fresnel sky reflection + specular highlight tajam untuk body kendaraan (`TEX_CAR_PAINT`).
+6. **Atmospheric Distance Fog** (`atmosphere`): kabut jarak yang menyatu dengan warna horizon.
+7. **Post-Processing** (`post`): bloom untuk cahaya/emissive/kilau matahari, ACES filmic tone mapping, saturasi, kontras, dan vignette halus.
 
 ## Cara pakai
 
@@ -33,8 +34,8 @@ AI tidak perlu menulis shader dari nol — tinggal pilih nama preset lewat field
      ...
    }
    ```
-2. **Via CLI `fast_render.py`** (override preset kapan saja saat render):
+2. **Via CLI (`gpu_render.py` GPU / `fast_render.py` CPU)** (override preset kapan saja saat render):
    ```powershell
-   python Render\fast_engine\fast_render.py --dump dump.npz --shader complementary --out Output\renders\demo.mp4
+   python Render\fast_engine\gpu_render.py --dump dump.npz --shader complementary --out Output\renders\demo.mp4
    ```
    Untuk matikan shader (mode flat mentah): `--shader none`.
