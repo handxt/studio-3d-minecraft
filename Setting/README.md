@@ -58,7 +58,8 @@ repo atau `Assets/`** — itu memboroskan token. Urutan bacanya:
    - Dari `scene.json`: `python Render/fast_engine/dump_scene.py --scene <scene.json> --out dump.npz`
    - Dari `scene.py` (Blender script): `blender -b --python Render/fast_engine/extract_dump.py -- --scene scene.py --out dump.npz`
 3. **Preview visual dulu** (wajib cek PNG sebelum render full):
-   `python Render/fast_engine/fast_render.py --dump dump.npz --time afternoon --shader complementary --only 1,150,240 --preview-dir Output/frames --resx 1280 --resy 720`
+   `python Render/fast_engine/gpu_render.py --dump dump.npz --time afternoon --shader complementary --only 1,150,240 --preview-dir Output/frames --resx 1920 --resy 1080`
 4. **Render full ke MP4**:
-   `python Render/fast_engine/fast_render.py --dump dump.npz --time afternoon --shader complementary --out Output/renders/<nama>.mp4 --resx 1280 --resy 720`
+   - **GPU T4 / Colab (4× MSAA + `h264_nvenc`)**: `python Render/fast_engine/gpu_render.py --dump dump.npz --time afternoon --shader complementary --out Output/renders/<nama>.mp4 --resx 1920 --resy 1080 --fps 60`
+   - **CPU fallback**: ganti `gpu_render.py` dengan `fast_render.py`.
 5. **Simpan hasil**: MP4 final di `Output/renders/`, frame PNG di `Output/frames/`.

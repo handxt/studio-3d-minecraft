@@ -38,6 +38,13 @@
     "ripple_speed": 2.2,
     "ripple_strength": 0.15
   },
+  "car_paint": {
+    "reflectivity": 0.58,
+    "fresnel_power": 4.2,
+    "specular_strength": 1.25,
+    "specular_power": 72.0,
+    "clearcoat_tint": [1.0, 0.98, 0.94]
+  },
   "atmosphere": {
     "fog_start": 18.0,
     "fog_end": 75.0,

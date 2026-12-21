@@ -1,13 +1,20 @@
-# Fast engine (custom rasterizer) — engine render utama
+# Fast engine (GPU ModernGL + CPU numba) — engine render utama
 
-Engine rasterizer numba custom untuk semua render Studio 3D:
+Ada dua backend yang membaca **file `dump.npz` yang sama persis**:
+1. **`gpu_render.py` (UTAMA untuk GPU T4 Colab)**: ModernGL OpenGL headless (EGL),
+   **4× MSAA native 1080p** (tepi halus tanpa render 4K/SSAA), shadow map 3×3 PCF,
+   waving foliage/water di vertex shader, pantulan cat mobil (`car_paint`), air Fresnel
+   + ombak prosedural, atmospheric fog, Gaussian bloom, ACES tone mapping, lalu encode
+   langsung lewat **`h264_nvenc`**.
+2. **`fast_render.py` (Fallback CPU)**: custom rasterizer numba CPU-only (dipakai kalau
+   tidak ada GPU / context OpenGL).
+
+## Cara dump ke `dump.npz`
 - **Untuk `scene.json` (format studio-scene v1/v2)**: pakai `dump_scene.py`
-  (pure Python + numpy + Pillow, tanpa Blender sama sekali) → `fast_render.py`.
+  (pure Python + numpy + Pillow, tanpa Blender sama sekali).
 - **Untuk `scene.py` (script Python Blender gaya `studio_render_pkg`)**:
   Blender hanya dipakai sekali jalan buat nge-dump geometry + transform
-  lewat `extract_dump.py` (tanpa rendering), lalu `fast_render.py` yang
-  merender semua frame. Hasilnya 1080p60 yang frame-exact, ±10× lebih
-  cepat dari Cycles.
+  lewat `extract_dump.py` (tanpa rendering).
 
 ## Kenapa ini jauh lebih cepat (ada buktinya)
 
@@ -23,28 +30,23 @@ Mesin lokal PC penulis cuma Intel UHD — render lokal bukan opsi.
 GPU rasterizer (moderngl EGL/Vulkan + NVENC di T4) adalah kandidat
 berikutnya kalau konteks headless-nya terbukti jalan (§Troubleshooting).
 
-## Cara pakai (Colab)
-
-Taroh `extract_dump.py` + `fast_render.py` di folder package
-(sefolder sama `scene.py` dan folder `tex/`), lalu:
+## Cara pakai (Colab — GPU T4 dengan `gpu_render.py`)
 
 ```text
-!pip install -q numba   # skip kalau `import numba` sudah jalan
+!pip install -q moderngl numpy pillow
 
-# 1) Ekstraksi sekali (~2 menit buat 3308 frame). Blender kagak ngerender di sini.
+# 1a) Dump dari scene.json (tanpa Blender)
+!python3 dump_scene.py --scene scene.json --out dump.npz
+# atau 1b) Dump dari scene.py Blender
 !./blender-4.2.0-linux-x64/blender -b --python extract_dump.py -- --scene scene.py --out dump.npz
 
-# 2) Preview — WAJIB dibandingin sama frame Cycles di resolusi yang sama (1080p).
-!python3 fast_render.py --dump dump.npz --only 30,1230,2530,3230 --preview-dir prev --resx 1920 --resy 1080
+# 2) Preview beberapa frame PNG (1080p, 4x MSAA)
+!python3 gpu_render.py --dump dump.npz --shader complementary --only 30,1230 --preview-dir prev --resx 1920 --resy 1080 --msaa 4
 
-# 3) Full render langsung ke MP4 (raw frame di-pipe ke ffmpeg, tanpa PNG per frame)
-!python3 fast_render.py --dump dump.npz --out video_only.mp4 --preset ultrafast --crf 12
+# 3) Full render 1080p60 langsung ke MP4 lewat h264_nvenc
+!python3 gpu_render.py --dump dump.npz --shader complementary --resx 1920 --resy 1080 --fps 60 --msaa 4 --codec auto --out video_only.mp4
 
-# 4) Mux narator (delay dari tl.py) — copy stream video, hitungan detik
-!ffmpeg -y -i video_only.mp4 -i audio/N1.wav -i audio/N2.wav -i audio/C1.wav -i audio/C2.wav -i audio/N3.wav -i audio/N4.wav -i audio/S1.wav -filter_complex "[1:a]adelay=700|700[n1];[2:a]adelay=8060|8060[n2];[3:a]adelay=18620|18620[c1];[4:a]adelay=25090|25090[c2];[5:a]adelay=30590|30590[n3];[6:a]adelay=35820|35820[n4];[7:a]adelay=48960|48960[s1];[n1][n2][c1][c2][n3][n4][s1]amix=inputs=7:normalize=0[mix];[mix]apad[aout]" -map 0:v -map "[aout]" -c:v copy -c:a aac -shortest story_final.mp4
-
-# 5) Pindahin ke Drive
-!cp -v story_final.mp4 "/content/drive/MyDrive/story_final.mp4"
+# (Fallback CPU-only jika tanpa GPU): ganti gpu_render.py -> fast_render.py
 ```
 
 Sedang jalan? Baca pace dari log engine: tiap 100 frame dia ngeprint
@@ -152,11 +154,10 @@ ngunjungin bbox-nya sendiri, nggak ada race karena strip-nya disjoint):
 - **File 800MB buat 55 detik** → itu `--preset ultrafast --crf 12`
   (master). Distribusi pakai veryfast crf 17 (±150MB, §atas).
 
-## Roadmap (belum dikerjain)
+## Arsitektur GPU (`gpu_render.py`)
 
-GPU rasterizer reusing dump yang sama (moderngl EGL / wgpu Vulkan di
-T4 + encode NVENC): per frame tinggal ±49 draw call, bottleneck pindah
-ke readback+encode → estimasi 2–4 menit total di 1080p, plus MSAA &
-trilinear hardware gratis. Syarat jalan: smoke-test context dulu
-(`moderngl.create_standalone_context(backend='egl')` ngeprint
-`Tesla T4`, `ffmpeg -encoders | grep nvenc` muncul).
+Menggunakan `moderngl` headless (`backend='egl'` di Linux T4) membaca `dump.npz` yang sama:
+- **4× MSAA native 1080p** (`RGBA16F` multisample renderbuffer + hardware resolve) — tepi halus tanpa perlu render 4K/SSAA.
+- **Shadow map (`2048×2048` depth texture + 3×3 PCF)**: bagian statis di-bake sekali, objek dinamis dirender per frame di atasnya via `copy_framebuffer`.
+- **Shader GLSL**: procedural sky gradient + sun glow, waving foliage/water di vertex shader, clearcoat reflection & specular cat mobil (`car_paint`), air Fresnel + ombak prosedural (depth pre-pass agar permukaan kolam bebas garis internal), atmospheric fog, 9-tap separable Gaussian bloom, dan ACES filmic tone mapping.
+- **Hardware encode**: pipe raw RGB24 langsung ke `ffmpeg -c:v h264_nvenc` (auto-fallback `libx264` jika NVENC tidak tersedia).

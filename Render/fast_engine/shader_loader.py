@@ -13,6 +13,7 @@ TEX_LEAVES = 1
 TEX_PLANT = 2
 TEX_WATER = 3
 TEX_GLASS = 4
+TEX_CAR_PAINT = 5
 
 _PLANT_NEEDLES = (
     "short_grass", "tall_grass", "fern", "large_fern", "vine", "wheat",
@@ -34,6 +35,8 @@ def classify_tex_kind(name: str) -> int:
         return TEX_PLANT
     if "glass" in s or s == "ice" or s.endswith("_ice"):
         return TEX_GLASS
+    if "car_paint" in s or "paint" in s:
+        return TEX_CAR_PAINT
     return TEX_NORMAL
 
 
