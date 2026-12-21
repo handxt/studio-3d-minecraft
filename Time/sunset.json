@@ -1,0 +1,33 @@
+{
+  "format": "studio-time",
+  "version": 1,
+  "name": "sunset",
+  "label": "Senja / Golden Hour (18:00)",
+  "mc_ticks": 12000,
+  "sun": {
+    "elevation_deg": 10.0,
+    "azimuth_deg": -155.0,
+    "color": [1.0, 0.62, 0.34],
+    "energy": 2.7
+  },
+  "fill": {
+    "elevation_deg": 24.0,
+    "azimuth_deg": 25.0,
+    "color": [0.58, 0.64, 0.92],
+    "energy": 0.95
+  },
+  "sky": {
+    "zenith": [0.18, 0.28, 0.64],
+    "horizon": [0.94, 0.58, 0.38],
+    "sun_glow": [1.0, 0.64, 0.28],
+    "sun_glow_power": 10.0,
+    "sun_glow_intensity": 0.75,
+    "ambient_color": [0.68, 0.48, 0.44],
+    "ambient_strength": 0.72
+  },
+  "celestial": {
+    "body": "sun",
+    "texture": "Assets/Sky/Sun/sun.png"
+  },
+  "recommended_shader": "bsl_warm"
+}

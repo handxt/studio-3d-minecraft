@@ -16,6 +16,7 @@
 ### v2 (timeline animasi, dipakai `Render/build_demo_scene.py`)
 - `frames`, `fps` di root
 - `shader` (opsional): nama preset di `Shader/` (`"complementary"`, `"vanilla_plus"`, `"bsl_warm"`, `"night_lantern"`, atau `"none"`)
+- `time` (opsional): nama preset waktu di `Time/` (`"dawn"`, `"morning"`, `"noon"`, `"afternoon"`, `"sunset"`, `"dusk"`, `"night"`, `"midnight"`)
 - `character.path`: `[{"frame": 1, "position": [x, y, z]}]` (koordinat three.js: `x` kanan, `y` atas, `z` selatan; posisi = titik kaki)
 - `character.segments`: `[{"from": 49, "to": 120, "animation": "walk"}]`
 - `camera_track`: `[{"frame": 1, "position": [...], "target": [...]}]`
@@ -39,6 +40,10 @@
 - Sumber angka animasi ada di `Assets/Movement/player/*.json` (`idle`, `walk`, `punch` sudah implemented di `Render/fast_engine/dump_scene.py`; `run` masih `spec-only`).
 - Override mob humanoid: `Assets/Movement/humanoid/zombie.json`.
 - Roster mob: `Assets/Movement/mobs.json`.
+
+## Time (`Time/`)
+
+Preset waktu siang/sore/senja/malam siap pakai ada di `Time/` (`dawn.json`, `morning.json`, `noon.json`, `afternoon.json`, `sunset.json`, `dusk.json`, `night.json`, `midnight.json`). Mengatur sudut matahari/bulan, warna cahaya, zenith/horizon langit, ambient, dan referensi tekstur celestial di `Assets/Sky/`. Detail ada di [`Time/README.md`](../Time/README.md).
 
 ## Shader (`Shader/`)
 

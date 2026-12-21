@@ -1,0 +1,33 @@
+{
+  "format": "studio-time",
+  "version": 1,
+  "name": "morning",
+  "label": "Pagi Cerah (07:30)",
+  "mc_ticks": 1500,
+  "sun": {
+    "elevation_deg": 28.0,
+    "azimuth_deg": 35.0,
+    "color": [1.0, 0.92, 0.80],
+    "energy": 2.8
+  },
+  "fill": {
+    "elevation_deg": 30.0,
+    "azimuth_deg": -145.0,
+    "color": [0.78, 0.88, 1.0],
+    "energy": 1.1
+  },
+  "sky": {
+    "zenith": [0.16, 0.46, 0.90],
+    "horizon": [0.68, 0.84, 0.98],
+    "sun_glow": [1.0, 0.92, 0.72],
+    "sun_glow_power": 18.0,
+    "sun_glow_intensity": 0.48,
+    "ambient_color": [0.36, 0.56, 0.85],
+    "ambient_strength": 0.82
+  },
+  "celestial": {
+    "body": "sun",
+    "texture": "Assets/Sky/Sun/sun.png"
+  },
+  "recommended_shader": "complementary"
+}

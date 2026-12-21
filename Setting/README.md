@@ -30,7 +30,8 @@ aset, atau pipeline render.
   Player/Model/       geo JSON player (player_steve.json, player_alex.json)
   Movement/           definisi animasi (player/, humanoid/, mobs.json)
 /Camera/              preset & konvensi kamera (demo_track.json)
-/Shader/              rencana & preset shader
+/Shader/              preset shader Java-style (complementary, vanilla_plus, bsl_warm, night_lantern)
+/Time/                preset waktu siang/sore/senja/malam (dawn, morning, noon, afternoon, sunset, dusk, night, midnight)
 /Render/              build_demo_scene.py + fast_engine/ (dump_scene, extract_dump, fast_render)
 /Output/              hasil render MP4, frame PNG, scene export (gitignored)
 ```
@@ -57,7 +58,7 @@ repo atau `Assets/`** — itu memboroskan token. Urutan bacanya:
    - Dari `scene.json`: `python Render/fast_engine/dump_scene.py --scene <scene.json> --out dump.npz`
    - Dari `scene.py` (Blender script): `blender -b --python Render/fast_engine/extract_dump.py -- --scene scene.py --out dump.npz`
 3. **Preview visual dulu** (wajib cek PNG sebelum render full):
-   `python Render/fast_engine/fast_render.py --dump dump.npz --shader complementary --only 1,150,240 --preview-dir Output/frames --resx 1280 --resy 720`
+   `python Render/fast_engine/fast_render.py --dump dump.npz --time afternoon --shader complementary --only 1,150,240 --preview-dir Output/frames --resx 1280 --resy 720`
 4. **Render full ke MP4**:
-   `python Render/fast_engine/fast_render.py --dump dump.npz --shader complementary --out Output/renders/<nama>.mp4 --resx 1280 --resy 720`
+   `python Render/fast_engine/fast_render.py --dump dump.npz --time afternoon --shader complementary --out Output/renders/<nama>.mp4 --resx 1280 --resy 720`
 5. **Simpan hasil**: MP4 final di `Output/renders/`, frame PNG di `Output/frames/`.

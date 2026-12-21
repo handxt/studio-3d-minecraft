@@ -41,7 +41,7 @@ jadi publik** selama file vanilla masih di dalamnya.
 
 ## Yang bukan Mojang (repo ini)
 
-Kode aplikasi (`Render/`), dokumentasi (`Setting/`), definisi gerakan
+Kode aplikasi (`Render/`), dokumentasi (`Setting/`), preset (`Shader/`, `Time/`, `Camera/`), definisi gerakan
 (`Assets/Movement/`, kecuali data roster yang diturunkan), model buatan
 sendiri (`Assets/Mob/Model/`, `Assets/Player/Model/`), dan scene demo
 (`Render/demo_scene.json`) adalah karya proyek ini.

@@ -1,0 +1,33 @@
+{
+  "format": "studio-time",
+  "version": 1,
+  "name": "afternoon",
+  "label": "Sore Cerah (15:30)",
+  "mc_ticks": 9500,
+  "sun": {
+    "elevation_deg": 40.0,
+    "azimuth_deg": -125.0,
+    "color": [1.0, 0.94, 0.82],
+    "energy": 3.0
+  },
+  "fill": {
+    "elevation_deg": 32.0,
+    "azimuth_deg": 55.0,
+    "color": [0.80, 0.88, 1.0],
+    "energy": 1.2
+  },
+  "sky": {
+    "zenith": [0.15, 0.43, 0.89],
+    "horizon": [0.62, 0.80, 0.96],
+    "sun_glow": [1.0, 0.91, 0.70],
+    "sun_glow_power": 18.0,
+    "sun_glow_intensity": 0.48,
+    "ambient_color": [0.32, 0.52, 0.82],
+    "ambient_strength": 0.80
+  },
+  "celestial": {
+    "body": "sun",
+    "texture": "Assets/Sky/Sun/sun.png"
+  },
+  "recommended_shader": "complementary"
+}

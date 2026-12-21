@@ -1,0 +1,33 @@
+{
+  "format": "studio-time",
+  "version": 1,
+  "name": "dawn",
+  "label": "Fajar / Subuh (06:00)",
+  "mc_ticks": 0,
+  "sun": {
+    "elevation_deg": 10.0,
+    "azimuth_deg": 25.0,
+    "color": [1.0, 0.72, 0.56],
+    "energy": 2.2
+  },
+  "fill": {
+    "elevation_deg": 25.0,
+    "azimuth_deg": -155.0,
+    "color": [0.70, 0.80, 1.0],
+    "energy": 0.9
+  },
+  "sky": {
+    "zenith": [0.16, 0.28, 0.58],
+    "horizon": [0.92, 0.66, 0.58],
+    "sun_glow": [1.0, 0.72, 0.48],
+    "sun_glow_power": 12.0,
+    "sun_glow_intensity": 0.62,
+    "ambient_color": [0.55, 0.52, 0.72],
+    "ambient_strength": 0.70
+  },
+  "celestial": {
+    "body": "sun",
+    "texture": "Assets/Sky/Sun/sun.png"
+  },
+  "recommended_shader": "bsl_warm"
+}

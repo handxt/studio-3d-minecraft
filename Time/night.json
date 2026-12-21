@@ -1,0 +1,33 @@
+{
+  "format": "studio-time",
+  "version": 1,
+  "name": "night",
+  "label": "Malam (21:00)",
+  "mc_ticks": 15000,
+  "sun": {
+    "elevation_deg": 32.0,
+    "azimuth_deg": 40.0,
+    "color": [0.58, 0.70, 1.0],
+    "energy": 1.5
+  },
+  "fill": {
+    "elevation_deg": 28.0,
+    "azimuth_deg": -140.0,
+    "color": [0.35, 0.45, 0.78],
+    "energy": 0.65
+  },
+  "sky": {
+    "zenith": [0.02, 0.04, 0.12],
+    "horizon": [0.09, 0.14, 0.30],
+    "sun_glow": [0.62, 0.72, 0.96],
+    "sun_glow_power": 28.0,
+    "sun_glow_intensity": 0.32,
+    "ambient_color": [0.12, 0.16, 0.32],
+    "ambient_strength": 0.58
+  },
+  "celestial": {
+    "body": "moon",
+    "texture": "Assets/Sky/Moon/full_moon.png"
+  },
+  "recommended_shader": "night_lantern"
+}

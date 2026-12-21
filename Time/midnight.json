@@ -1,0 +1,33 @@
+{
+  "format": "studio-time",
+  "version": 1,
+  "name": "midnight",
+  "label": "Tengah Malam (00:00)",
+  "mc_ticks": 18000,
+  "sun": {
+    "elevation_deg": 68.0,
+    "azimuth_deg": -75.0,
+    "color": [0.50, 0.62, 0.96],
+    "energy": 1.25
+  },
+  "fill": {
+    "elevation_deg": 30.0,
+    "azimuth_deg": 105.0,
+    "color": [0.28, 0.36, 0.68],
+    "energy": 0.50
+  },
+  "sky": {
+    "zenith": [0.01, 0.02, 0.07],
+    "horizon": [0.05, 0.08, 0.20],
+    "sun_glow": [0.56, 0.66, 0.94],
+    "sun_glow_power": 32.0,
+    "sun_glow_intensity": 0.26,
+    "ambient_color": [0.08, 0.11, 0.24],
+    "ambient_strength": 0.50
+  },
+  "celestial": {
+    "body": "moon",
+    "texture": "Assets/Sky/Moon/full_moon.png"
+  },
+  "recommended_shader": "night_lantern"
+}

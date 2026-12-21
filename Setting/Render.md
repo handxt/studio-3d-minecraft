@@ -13,11 +13,13 @@ python Render\build_demo_scene.py   # -> Render/demo_scene.json
 # Konversi scene.json -> dump.npz (otomatis cari texture di Assets/Player/Skin & Assets/Block/Texture)
 python Render\fast_engine\dump_scene.py --scene Render\demo_scene.json --out dump.npz
 
-# Preview PNG beberapa frame (dengan shader Java-style)
-python Render\fast_engine\fast_render.py --dump dump.npz --shader complementary --only 1,150,240 --preview-dir Output\frames --resx 1280 --resy 720
+# Preview PNG beberapa frame (kombinasi preset Time + Shader)
+python Render\fast_engine\fast_render.py --dump dump.npz --time sunset --shader complementary --only 1,150,240 --preview-dir Output\frames --resx 1280 --resy 720
 
-# Render full ke MP4 (preset: complementary | vanilla_plus | bsl_warm | night_lantern | none)
-python Render\fast_engine\fast_render.py --dump dump.npz --shader complementary --out Output\renders\demo.mp4 --resx 1280 --resy 720 --fps 24
+# Render full ke MP4
+# --time:   dawn | morning | noon | afternoon | sunset | dusk | night | midnight
+# --shader: complementary | vanilla_plus | bsl_warm | night_lantern | none
+python Render\fast_engine\fast_render.py --dump dump.npz --time afternoon --shader complementary --out Output\renders\demo.mp4 --resx 1280 --resy 720 --fps 24
 ```
 
 ## 2. Jalur `scene.py` (script Python Blender)

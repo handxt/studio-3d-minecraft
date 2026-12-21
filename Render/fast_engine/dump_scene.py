@@ -19,7 +19,7 @@ from pathlib import Path
 import numpy as np
 from PIL import Image
 
-from shader_loader import TEX_WATER, classify_tex_kind
+from shader_loader import TEX_WATER, classify_tex_kind, dir_from_angles, load_time
 
 
 def srgb_to_linear(x: np.ndarray) -> np.ndarray:
@@ -272,7 +272,8 @@ SKIN_UV = {
 
 
 def build_dump(scene_path: Path, textures_dir: Path | None, out_path: Path,
-               frames_override: int | None = None, fps_override: int | None = None):
+               frames_override: int | None = None, fps_override: int | None = None,
+               time_override: str | None = None):
     scene_data = json.loads(scene_path.read_text(encoding="utf-8"))
     repo_root = Path(__file__).resolve().parent.parent.parent
     resolver = TextureResolver(textures_dir, repo_root)
@@ -420,14 +421,32 @@ def build_dump(scene_path: Path, textures_dir: Path | None, out_path: Path,
         else:
             cam_mats[fi] = static_cam
 
-    # Lights (match scene lighting: Sun + Fill + Sky)
-    sun_dir = -euler_xyz(0.9, 0.2, 0.6) @ np.array([0.0, 0.0, -1.0], dtype=np.float32)
-    fill_dir = -euler_xyz(0.9, 0.2, 0.6 + math.pi) @ np.array([0.0, 0.0, -1.0], dtype=np.float32)
-
-    sky = np.tile(np.array([[0.3, 0.5, 0.8]], dtype=np.float32), (total_frames, 1))
-    amb = np.tile(np.array([[0.3 * 0.8, 0.5 * 0.8, 0.8 * 0.8]], dtype=np.float32), (total_frames, 1))
-    sun_e = np.full(total_frames, 3.0, dtype=np.float32)
-    fill_e = np.full(total_frames, 1.2, dtype=np.float32)
+    # Lights (dari Time/*.json kalau diset, atau fallback sore default)
+    time_spec = time_override if time_override is not None else scene_data.get("time")
+    time_cfg = load_time(time_spec) if time_spec else None
+    if time_cfg:
+        s_cfg = time_cfg["sun"]
+        f_cfg = time_cfg["fill"]
+        k_cfg = time_cfg["sky"]
+        sun_dir = np.asarray(dir_from_angles(s_cfg["elevation_deg"], s_cfg["azimuth_deg"]), dtype=np.float32)
+        fill_dir = np.asarray(dir_from_angles(f_cfg["elevation_deg"], f_cfg["azimuth_deg"]), dtype=np.float32)
+        sun_col = np.asarray(s_cfg.get("color", [1.0, 1.0, 1.0]), dtype=np.float32)
+        fill_col = np.asarray(f_cfg.get("color", [1.0, 1.0, 1.0]), dtype=np.float32)
+        sun_e = np.full(total_frames, float(s_cfg.get("energy", 3.0)), dtype=np.float32)
+        fill_e = np.full(total_frames, float(f_cfg.get("energy", 1.2)), dtype=np.float32)
+        sky_rgb = k_cfg.get("horizon", [0.3, 0.5, 0.8])
+        amb_rgb = [c * float(k_cfg.get("ambient_strength", 0.8)) for c in k_cfg.get("ambient_color", sky_rgb)]
+        sky = np.tile(np.asarray([sky_rgb], dtype=np.float32), (total_frames, 1))
+        amb = np.tile(np.asarray([amb_rgb], dtype=np.float32), (total_frames, 1))
+    else:
+        sun_dir = -euler_xyz(0.9, 0.2, 0.6) @ np.array([0.0, 0.0, -1.0], dtype=np.float32)
+        fill_dir = -euler_xyz(0.9, 0.2, 0.6 + math.pi) @ np.array([0.0, 0.0, -1.0], dtype=np.float32)
+        sun_col = np.ones(3, dtype=np.float32)
+        fill_col = np.ones(3, dtype=np.float32)
+        sky = np.tile(np.array([[0.3, 0.5, 0.8]], dtype=np.float32), (total_frames, 1))
+        amb = np.tile(np.array([[0.3 * 0.8, 0.5 * 0.8, 0.8 * 0.8]], dtype=np.float32), (total_frames, 1))
+        sun_e = np.full(total_frames, 3.0, dtype=np.float32)
+        fill_e = np.full(total_frames, 1.2, dtype=np.float32)
     black = np.zeros(total_frames, dtype=bool)
 
     verts = np.concatenate(geo.verts_chunks) if geo.verts_chunks else np.zeros((0, 3), dtype=np.float32)
@@ -450,13 +469,14 @@ def build_dump(scene_path: Path, textures_dir: Path | None, out_path: Path,
         fov_y=np.array(math.radians(55.0), dtype=np.float32),
         sun_dir=sun_dir.astype(np.float32),
         fill_dir=fill_dir.astype(np.float32),
-        sun_color=np.ones(3, dtype=np.float32),
-        fill_color=np.ones(3, dtype=np.float32),
+        sun_color=sun_col,
+        fill_color=fill_col,
         tex_alpha_mode=np.asarray(mats.tex_mode, dtype=np.int64),
         tex_kind=np.asarray(mats.tex_kind, dtype=np.int64),
         tex_emission=np.asarray(mats.tex_emission, dtype=np.float32),
         tex_count=np.array(len(mats.tex_arrays), dtype=np.int64),
         shader_name=np.array(str(scene_data.get("shader", "") or "")),
+        time_name=np.array(str(time_spec or "")),
     )
     for i, arr in enumerate(mats.tex_arrays):
         save[f"tex_{i}"] = arr
@@ -473,9 +493,10 @@ def main():
     ap.add_argument("--out", default="dump.npz")
     ap.add_argument("--frames", type=int, default=None)
     ap.add_argument("--fps", type=int, default=None)
+    ap.add_argument("--time", default=None)
     args = ap.parse_args()
     tex_dir = Path(args.textures) if args.textures else None
-    build_dump(Path(args.scene), tex_dir, Path(args.out), args.frames, args.fps)
+    build_dump(Path(args.scene), tex_dir, Path(args.out), args.frames, args.fps, args.time)
 
 
 if __name__ == "__main__":

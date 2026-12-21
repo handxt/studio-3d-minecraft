@@ -26,7 +26,9 @@ from shader_loader import (
     TEX_NORMAL,
     TEX_PLANT,
     TEX_WATER,
+    dir_from_angles,
     load_shader,
+    load_time,
 )
 
 TILE = 16
@@ -691,7 +693,7 @@ def down2(a):
 # --------------------------------------------------------------------- engine
 class Engine:
     def __init__(self, dump_path, resx, resy, use_shadow=True, shadow_size=2048,
-                 shader_spec=None):
+                 shader_spec=None, time_spec=None):
         d = np.load(dump_path)
         self.verts = d['verts'].astype(np.float32)
         self.tris = d['tris'].astype(np.int64)
@@ -726,8 +728,26 @@ class Engine:
         if shader_spec is None and 'shader_name' in d:
             sname = str(d['shader_name'].item())
             shader_spec = sname if sname else None
+        if time_spec is None and 'time_name' in d:
+            tname = str(d['time_name'].item())
+            time_spec = tname if tname else None
         self.shader = load_shader(shader_spec)
+        self.time_cfg = load_time(time_spec)
         self.use_shader = self.shader is not None
+
+        if self.time_cfg is not None:
+            s_cfg = self.time_cfg['sun']
+            f_cfg = self.time_cfg['fill']
+            k_cfg = self.time_cfg['sky']
+            self.to_sun = norm(dir_from_angles(s_cfg['elevation_deg'], s_cfg['azimuth_deg']))
+            self.to_fill = norm(dir_from_angles(f_cfg['elevation_deg'], f_cfg['azimuth_deg']))
+            self.sun_col = np.asarray(s_cfg.get('color', [1.0, 1.0, 1.0]), dtype=np.float32)
+            self.fill_col = np.asarray(f_cfg.get('color', [1.0, 1.0, 1.0]), dtype=np.float32)
+            self.sun_e[:] = float(s_cfg.get('energy', 3.0))
+            self.fill_e[:] = float(f_cfg.get('energy', 1.2))
+            self.sky[:] = np.asarray(k_cfg.get('horizon', [0.3, 0.5, 0.8]), dtype=np.float32)
+            amb_rgb = np.asarray(k_cfg.get('ambient_color', [0.3, 0.5, 0.8]), dtype=np.float32) * float(k_cfg.get('ambient_strength', 0.8))
+            self.amb[:] = amb_rgb
 
         # Precompute per-vertex wind kind (leaves=1, plant=2, water=3)
         self.vert_wind = np.zeros(self.verts.shape[0], dtype=np.int8)
@@ -755,6 +775,18 @@ class Engine:
             self.sh_glow_pow = float(sh_sky.get('sun_glow_power', 20.0))
             self.sh_glow_int = float(sh_sky.get('sun_glow_intensity', 0.4))
             self.sh_sun_disc = float(sh_sky.get('sun_disc', 0.9984))
+            if self.time_cfg is not None:
+                tk = self.time_cfg.get('sky', {})
+                if 'zenith' in tk:
+                    self.sh_zenith = np.asarray(tk['zenith'], dtype=np.float32)
+                if 'horizon' in tk:
+                    self.sh_horizon = np.asarray(tk['horizon'], dtype=np.float32)
+                if 'sun_glow' in tk:
+                    self.sh_sun_glow = np.asarray(tk['sun_glow'], dtype=np.float32)
+                if 'sun_glow_power' in tk:
+                    self.sh_glow_pow = float(tk['sun_glow_power'])
+                if 'sun_glow_intensity' in tk:
+                    self.sh_glow_int = float(tk['sun_glow_intensity'])
 
             self.sh_sun_tint = np.asarray(sh_lit.get('sun_tint', [1.0, 1.0, 1.0]), dtype=np.float32)
             self.sh_sun_boost = float(sh_lit.get('sun_boost', 1.0))
@@ -1260,6 +1292,8 @@ def main():
     ap.add_argument('--out', default='video_only.mp4')
     ap.add_argument('--shader', default=None,
                     help='Preset shader di Shader/ (misal complementary, bsl_warm, vanilla_plus, night_lantern, atau none)')
+    ap.add_argument('--time', default=None,
+                    help='Preset waktu di Time/ (dawn, morning, noon, afternoon, sunset, dusk, night, midnight)')
     ap.add_argument('--preview-dir')
     ap.add_argument('--only', help='comma frame list -> PNG previews (implies preview)')
     ap.add_argument('--start', type=int, default=1)
@@ -1276,7 +1310,7 @@ def main():
 
     eng = Engine(args.dump, args.resx, args.resy,
                  use_shadow=not args.no_shadow, shadow_size=args.shadow_size,
-                 shader_spec=args.shader)
+                 shader_spec=args.shader, time_spec=args.time)
     fps = args.fps or eng.fps
     fmin = eng.frame_start
     fmax = eng.frame_start + eng.mats.shape[0] - 1
